@@ -2,7 +2,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getChaptersForStory, getLocalizedText, getStoryWorldById, sentencesOf, t } from '../data';
+import { getChaptersForStory, getLocalizedText, getStoryWorldById, readingStats, sentencesOf, t } from '../data';
+import { maybeAskForReview } from '../reviewPrompt';
 import { RATES, formatTime, usePlayer } from '../player';
 import { narrationFor } from '../narration';
 import { useApp } from '../storage';
@@ -63,7 +64,7 @@ const READ_THEMES = {
 export function Reader() {
   const nav = useNavigation<any>();
   const { id, index = 0 } = useRoute<any>().params as { id: string; index?: number };
-  const { lang, rememberChapter, readerPrefs, setReaderPrefs } = useApp();
+  const { lang, rememberChapter, readerPrefs, setReaderPrefs, readDays: readLog, chapter: progress } = useApp();
   const [displayOpen, setDisplayOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const player = usePlayer();
@@ -182,7 +183,7 @@ export function Reader() {
 
       <View style={[styles.controls, { paddingBottom: insets.bottom + space.md }]}>
         {ended && canNext ? <Button label={t('reader.nextChapter', lang)} onPress={() => goTo(i + 1)} style={{ marginBottom: space.md }} /> : null}
-        {ended && !canNext ? <Button label={t('reader.finish', lang)} onPress={() => nav.navigate('Story', { id })} style={{ marginBottom: space.md }} /> : null}
+        {ended && !canNext ? <Button label={t('reader.finish', lang)} onPress={() => { void maybeAskForReview(readingStats(readLog, progress).finished); nav.navigate('Story', { id }); }} style={{ marginBottom: space.md }} /> : null}
         {player.status === 'unavailable' ? <Text style={styles.alert} accessibilityRole="alert">{t('reader.failed', lang)}</Text> : null}
         <Bar progress={player.progress} onSeek={player.seek} />
         <View style={styles.times}>

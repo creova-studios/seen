@@ -26,4 +26,5 @@ jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3 },
   SchedulableTriggerInputTypes: { DATE: 'date' },
 }));
+jest.mock('expo-store-review', () => ({ isAvailableAsync: jest.fn(() => Promise.resolve(true)), requestReview: jest.fn(() => Promise.resolve()) }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
