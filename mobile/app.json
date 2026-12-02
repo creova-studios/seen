@@ -54,6 +54,13 @@
       ],
       "expo-font",
       "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#000000"
+        }
+      ],
       "expo-image"
     ]
   }

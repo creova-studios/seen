@@ -428,6 +428,8 @@ export const STRINGS = {
   "native.funding.empty": { en: "Nothing here right now.", fr: "Rien ici pour le moment.", es: "No hay nada por ahora." },
   "native.funding.track": { en: "Track this", fr: "Suivre", es: "Seguir" },
   "native.funding.tracked": { en: "Tracking", fr: "Suivi", es: "Siguiendo" },
+  "native.alert.deadline.title": { en: "Funding deadline", fr: "Date limite de financement", es: "Fecha límite de financiación" },
+  "native.alert.deadline.body": { en: "{title} closes on {date}.", fr: "{title} se termine le {date}.", es: "{title} cierra el {date}." },
   "native.funding.apply": { en: "Open the funder's page", fr: "Ouvrir la page du bailleur", es: "Abrir la página del financiador" },
   "native.funding.eligibility": { en: "Who can apply", fr: "Qui peut postuler", es: "Quién puede postular" },
   "native.funding.steps": { en: "Your checklist", fr: "Votre liste", es: "Tu lista" },

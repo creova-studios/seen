@@ -3,7 +3,7 @@ import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { t } from './data';
@@ -22,6 +22,7 @@ import { Notifications } from './screens/Notifications';
 import { Interests, Invocation, LanguageStep, Manifesto, Purpose } from './screens/Onboarding';
 import { GuestProvider, useGuest } from './guest';
 import { navRef } from './navRef';
+import { observeDeadlineAlertTaps } from './deadlineAlerts';
 import { Creator } from './screens/Creator';
 import { c } from './theme';
 import { tap } from './ui';
@@ -95,6 +96,7 @@ function Tabs() {
 
 function Root() {
   const { ready, onboarded } = useApp();
+  useEffect(() => observeDeadlineAlertTaps(), []);
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.canvas, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#fff" /></View>;
   if (!onboarded) {
     // First run: language, the S.E.E.N entry, the manifesto, then purpose and account (or explore as a guest).

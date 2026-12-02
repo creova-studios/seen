@@ -4,6 +4,7 @@ import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, ServiceError, type Note, type NotificationPrefs } from '@seen/services';
 import { getLocalizedText, t, usePublicStories } from '../data';
+import { refreshDeadlineAlerts } from '../deadlineAlerts';
 import { ConfirmSheet } from '../Safety';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
@@ -66,6 +67,7 @@ export function Privacy() {
     setActionError(null);
     try {
       await api.preferences.set(next);
+      void refreshDeadlineAlerts();
     } catch {
       setPrefs(previous);
       setActionError(t('account.notif.err', lang));

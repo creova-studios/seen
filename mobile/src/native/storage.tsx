@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import './polyfill';
 import { hydrateLocalStorage } from './polyfill';
 import { syncPublishedStoriesFromBackend, type Language } from './data';
+import { cancelDeadlineAlerts, syncDeadlineAlerts } from './deadlineAlerts';
 import { deleteAccount as deleteLocalAccount, findAccount, signIn as signInLocal, signUp as signUpLocal, type Account, type AccountStore, type Me } from './auth';
 import { remoteAuthEnabled, remoteDeleteAccount, remoteSession, remoteSignIn, remoteSignOut, remoteSignUp } from './remoteAuth';
 
@@ -143,6 +144,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, []);
 
+  // Keep the on-device funding-deadline reminders in step with what the user tracks.
+  useEffect(() => {
+    if (ready) void syncDeadlineAlerts(data.fundingTracked, data.lang);
+  }, [ready, data.fundingTracked, data.lang]);
+
   const update = useCallback((fn: (p: Persisted) => Persisted) => {
     setData(prev => {
       const next = fn(prev);
@@ -189,6 +195,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         update(p => ({ ...p, userId: null, guest: true }));
       },
       deleteAccount: async () => {
+        void cancelDeadlineAlerts();
         if (remoteAuthEnabled()) {
           await remoteDeleteAccount();
           const id = user?.id;
