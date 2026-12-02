@@ -10,6 +10,7 @@ import type {
   StoryReviewEvent,
 } from "../contracts/intake";
 import { ServiceError, call, readStore, writeStore } from "../runtime";
+import { pushNotification } from "./notifications";
 
 interface StoredInvitation extends ArtistInvitation {
   tokenHash: string;
@@ -40,6 +41,27 @@ function toMultilingualText(text: string, languages: string[]) {
   }
   if (!out.en) out.en = text;
   return out;
+}
+
+const REVIEW_NOTIFICATION: Partial<Record<StoryLifecycleStatus, { title: string; screen: "story" | "moderation" }>> = {
+  in_review: { title: "Your submission is in review", screen: "moderation" },
+  changes_requested: { title: "Changes requested on your story", screen: "moderation" },
+  approved: { title: "Your story was approved", screen: "moderation" },
+  published: { title: "Your story is live on SEEN", screen: "story" },
+  rejected: { title: "Your submission was declined", screen: "moderation" },
+  unpublished: { title: "Your story was unpublished", screen: "story" },
+  removed: { title: "Your story was removed", screen: "moderation" },
+};
+
+function notifyReviewDecision(story: IntakeStoryRecord, nextStatus: StoryLifecycleStatus, notes: string) {
+  const n = REVIEW_NOTIFICATION[nextStatus];
+  if (!n) return;
+  pushNotification({
+    type: "moderation",
+    title: n.title,
+    body: notes ? `${story.title} — ${notes.slice(0, 140)}` : story.title,
+    target: { screen: n.screen, id: story.id },
+  });
 }
 
 function syncPublishedCatalogue(story: IntakeStoryRecord, creatorName?: string) {
@@ -447,6 +469,7 @@ export const demoIntake: { intake: IntakeApi } = {
         };
         const reviews = readStore<StoryReviewEvent[]>(REVIEWS_KEY, []);
         writeStore(REVIEWS_KEY, [reviewEvent, ...reviews]);
+        notifyReviewDecision(story, nextStatus, cleanNotes);
 
         return updated;
       }),

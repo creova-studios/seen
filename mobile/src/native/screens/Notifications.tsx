@@ -51,6 +51,8 @@ export function Notifications() {
     if (target.screen === 'story' && target.id) nav.navigate('Story', { id: target.id });
     else if (target.screen === 'opportunity') nav.navigate('FundingDetail', { id: target.id });
     else if (target.screen === 'creator' && target.id) nav.navigate('Creator', { id: target.id });
+    else if (target.screen === 'collection' && target.id) nav.navigate('CollectionDetail', { id: target.id });
+    else if (target.screen === 'moderation') nav.navigate('CreateHub');
   };
 
   const markAll = async () => {

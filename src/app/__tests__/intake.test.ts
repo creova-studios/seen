@@ -149,6 +149,12 @@ describe("Artist Intake & Editorial Moderation Contract (Phase 3 & 5)", () => {
     expect(catalogStory?.title.en).toBe("The Harbor of Salt and Memory");
     expect(getChaptersForStory(draft.id)).toHaveLength(1);
 
+    // The author is notified of the review outcome.
+    const notes = await api.notifications.list();
+    expect(
+      notes.some(n => n.type === "moderation" && n.target?.screen === "story" && n.target.id === draft.id),
+    ).toBe(true);
+
     // 8. Creator withdraws story -> immediately removed from public list and reader catalogue
     signInDemoUser("usr_creator", "creator@seen.demo", "Creator Demo", "creator");
     const withdrawn = await api.intake.withdrawStory(draft.id);
