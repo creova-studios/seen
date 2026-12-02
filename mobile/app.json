@@ -44,12 +44,6 @@
         "android.permission.WAKE_LOCK"
       ]
     },
-    "web": {
-      "bundler": "metro",
-      "output": "single",
-      "favicon": "./assets/favicon.png",
-      "backgroundColor": "#000000"
-    },
     "description": "SEEN by CREOVA: multilingual community story worlds.",
     "plugins": [
       [

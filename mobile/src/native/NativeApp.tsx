@@ -29,6 +29,30 @@ import { tap } from './ui';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
+/** seen:// deep links: shared stories, creators, funding listings and the inbox open straight to the screen. */
+const linking = {
+  prefixes: ['seen://'],
+  config: {
+    screens: {
+      Story: 'story/:id',
+      Creator: 'creator/:id',
+      Reader: 'read/:id',
+      Funding: 'funding',
+      FundingDetail: 'funding/:id',
+      Notifications: 'notifications',
+      Privacy: 'privacy',
+      Tabs: {
+        screens: {
+          ForYou: 'foryou',
+          Explore: 'explore',
+          Library: 'library',
+          Profile: 'profile',
+        },
+      },
+    },
+  },
+};
+
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: c.canvas, card: c.surface, border: c.border, primary: '#fff', text: c.text } };
 const ICON: Record<string, string> = { ForYou: '⌂', Explore: '◎', Create: '⊕', Library: '▥', Profile: '☺' };
 
@@ -88,7 +112,7 @@ function Root() {
     );
   }
   return (
-    <NavigationContainer theme={theme} ref={navRef}>
+    <NavigationContainer theme={theme} ref={navRef} linking={linking}>
       <GuestProvider>
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.canvas } }}>
         <Stack.Screen name="Tabs" component={Tabs} />

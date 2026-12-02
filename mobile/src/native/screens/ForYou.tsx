@@ -1,23 +1,38 @@
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { FlatList, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getLocalizedText, usePublicStories, storiesForInterests, t, type StoryWorld } from '../data';
+import { getChaptersForStory, getLocalizedText, syncPublishedStoriesFromBackend, usePublicStories, storiesForInterests, t, type StoryWorld } from '../data';
 import { GuestBanner } from '../GuestBanner';
 import { InterestChips } from '../InterestChips';
+import { useGuest } from '../guest';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
 import { Button, Cover, Eyebrow, Press } from '../ui';
 
 export function ForYou() {
   const nav = useNavigation<any>();
-  const { lang, interests, setInterests } = useApp();
+  const { lang, interests, setInterests, chapter } = useApp();
+  const { requireAccount } = useGuest();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const stories = usePublicStories();
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      await syncPublishedStoriesFromBackend();
+    } finally {
+      setRefreshing(false);
+    }
+  };
   const hero = stories.find(s => s.featured) ?? stories[0];
   const picked = storiesForInterests(interests, lang).slice(0, 8);
   const open = (s: StoryWorld) => nav.navigate('Story', { id: s.id });
+  const inProgress = stories.filter(s => (chapter[s.id] ?? 0) > 0);
+  const openContinue = (s: StoryWorld) =>
+    requireAccount({ reason: 'continue', subject: getLocalizedText(s.title, lang) }, () => nav.navigate('Reader', { id: s.id, index: Math.min(chapter[s.id] ?? 0, Math.max(0, getChaptersForStory(s.id).length - 1)) }));
   const rails: { title: string; items: StoryWorld[] }[] = [
     { title: 'Featured', items: stories.filter(s => s.featured && s.id !== hero?.id) },
     { title: 'New', items: stories.filter(s => s.new) },
@@ -25,7 +40,12 @@ export function ForYou() {
   ].filter(r => r.items.length > 0);
 
   return (
-    <ScrollView style={{ backgroundColor: c.canvas }} contentContainerStyle={{ paddingBottom: space.xxl }} contentInsetAdjustmentBehavior="never">
+    <ScrollView
+      style={{ backgroundColor: c.canvas }}
+      contentContainerStyle={{ paddingBottom: space.xxl }}
+      contentInsetAdjustmentBehavior="never"
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor="#fff" colors={['#fff']} />}
+    >
       {hero && (
         <View style={{ height: Math.min(520, height * 0.55) }}>
           <Cover uri={hero.coverImage} style={StyleSheet.absoluteFill} />
@@ -56,6 +76,19 @@ export function ForYou() {
           </View>
         )}
       </View>
+      {inProgress.length > 0 && (
+        <View style={{ marginBottom: space.xl }}>
+          <Text style={styles.h2}>{t('native.continueReading', lang)}</Text>
+          <FlatList
+            horizontal
+            data={inProgress}
+            keyExtractor={s => s.id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: gutter, gap: space.md }}
+            renderItem={({ item }) => <StoryCard story={item} onPress={() => openContinue(item)} />}
+          />
+        </View>
+      )}
       {rails.map(r => (
         <View key={r.title} style={{ marginBottom: space.xl }}>
           <Text style={styles.h2}>{r.title}</Text>

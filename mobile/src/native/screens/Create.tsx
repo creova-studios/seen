@@ -1,6 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AUDIENCES, blankForm, formFromDraft, myDrafts, myStories, newDraftId, publish, publishBlocker, removeDraft, saveDraft, THEMES, toggle, WARNINGS, type CreateForm,
@@ -167,7 +167,7 @@ export function CreateFlow() {
 
   const stepTitle = t(`native.create.s${step}` as 'native.create.s1', lang);
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: gutter, paddingTop: insets.top + space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
         <Text style={styles.eyebrow}>{t('native.create.step', lang, { n: String(step), total: String(STEPS) })}</Text>
         <Text accessibilityRole="header" style={styles.title}>{stepTitle}</Text>
@@ -236,7 +236,7 @@ export function CreateFlow() {
           {step < STEPS ? <Button label={t('native.create.next', lang)} onPress={() => go(step + 1)} /> : <Button label={t('native.create.publish', lang)} onPress={submit} />}
         </View>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

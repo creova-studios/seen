@@ -108,6 +108,7 @@ export function Reader() {
 
       <View style={[styles.controls, { paddingBottom: insets.bottom + space.md }]}>
         {ended && canNext ? <Button label={t('reader.nextChapter', lang)} onPress={() => goTo(i + 1)} style={{ marginBottom: space.md }} /> : null}
+        {ended && !canNext ? <Button label={t('reader.finish', lang)} onPress={() => nav.navigate('Story', { id })} style={{ marginBottom: space.md }} /> : null}
         {player.status === 'unavailable' ? <Text style={styles.alert} accessibilityRole="alert">{t('reader.failed', lang)}</Text> : null}
         <Bar progress={player.progress} onSeek={player.seek} />
         <View style={styles.times}>

@@ -433,6 +433,8 @@ export const STRINGS = {
   "native.notif.emptyBody": { en: "New stories from creators you follow and funding deadlines you track will show up here.", fr: "Les nouvelles histoires des créateurs que vous suivez et les échéances de financement que vous suivez apparaîtront ici.", es: "Las nuevas historias de las personas creadoras que sigues y las fechas límite de financiamiento que sigues aparecerán aquí." },
   "native.notif.err": { en: "Couldn't update notifications. Try again.", fr: "Impossible de mettre à jour les notifications. Réessayez.", es: "No se pudieron actualizar las notificaciones. Inténtalo de nuevo." },
   "native.notif.unread": { en: "Unread", fr: "Non lu", es: "No leído" },
+  "native.share": { en: "Share story", fr: "Partager l'histoire", es: "Compartir historia" },
+  "native.continueReading": { en: "Continue reading", fr: "Continuer la lecture", es: "Seguir leyendo" },
   "guest.page.title": { en: "Sign in to see this", fr: "Connectez-vous pour voir ceci", es: "Inicia sesión para ver esto" },
   "guest.page.body": { en: "This part of SEEN is for people with an account. It only takes a minute.", fr: "Cette partie de SEEN est réservée aux personnes avec un compte. Cela ne prend qu'une minute.", es: "Esta parte de SEEN es para quienes tienen una cuenta. Solo toma un minuto." },
   "guest.cta.create": { en: "Create free account", fr: "Créer un compte gratuit", es: "Crear cuenta gratuita" },

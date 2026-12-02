@@ -1,8 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getCreators, usePublicStories, t } from '../data';
+import { syncPublishedStoriesFromBackend, usePublicStories, getCreators, t } from '../data';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
 import { Chip } from '../ui';
@@ -22,6 +22,15 @@ export function Explore() {
   }, [all]);
   const [topic, setTopic] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      await syncPublishedStoriesFromBackend();
+    } finally {
+      setRefreshing(false);
+    }
+  };
   const shown = all.filter(s => (!topic || s.culturalThemes.includes(topic)) && (!q.trim() || JSON.stringify(s.title).toLowerCase().includes(q.trim().toLowerCase())));
 
   return (
@@ -69,6 +78,7 @@ export function Explore() {
         }
         ListEmptyComponent={<Text style={styles.empty}>{t('native.noMatch', lang)}</Text>}
         contentContainerStyle={{ paddingBottom: space.xxl }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor="#fff" colors={['#fff']} />}
       />
     </View>
   );

@@ -1,7 +1,7 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getChaptersForStory, getCreators, getLocalizedText, getStoryWorldById, t } from '../data';
 import { useApp } from '../storage';
@@ -27,6 +27,7 @@ export function Story() {
   const start = Math.min(last[id] ?? 0, Math.max(0, chapters.length - 1));
   const missing = !story.languagesAvailable.includes(lang);
   const shownLang = story.languagesAvailable.includes('en') ? 'en' : story.languagesAvailable[0];
+  const share = () => Share.share({ message: `${getLocalizedText(story.title, lang)} — SEEN\nseen://story/${story.id}` }).catch(() => {});
 
   return (
     <>
@@ -35,9 +36,12 @@ export function Story() {
         <Cover uri={story.coverImage} style={StyleSheet.absoluteFill} />
         <LinearGradient colors={['rgba(0,0,0,0.7)', 'transparent']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 140 }} />
         <LinearGradient colors={['transparent', '#000']} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%' }} />
-        <View style={{ position: 'absolute', top: insets.top + space.sm, left: gutter, right: gutter, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ position: 'absolute', top: insets.top + space.sm, left: gutter, right: gutter, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Round label="Back" glyph="←" onPress={() => nav.goBack()} />
-          <Round label={saved ? 'Remove from Library' : 'Save to Library'} glyph={saved ? '★' : '☆'} onPress={() => requireAccount({ reason: 'save', subject: getLocalizedText(story.title, lang) }, () => toggleSaved(id))} />
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <Round label={t('native.share', lang)} glyph="↗" onPress={share} />
+            <Round label={saved ? 'Remove from Library' : 'Save to Library'} glyph={saved ? '★' : '☆'} onPress={() => requireAccount({ reason: 'save', subject: getLocalizedText(story.title, lang) }, () => toggleSaved(id))} />
+          </View>
         </View>
       </View>
       <View style={{ paddingHorizontal: gutter, marginTop: -space.xxl }}>
@@ -60,7 +64,7 @@ export function Story() {
             <Text style={styles.safetyText}>{t('report.open.story', lang)}</Text>
           </Press>
         </View>
-        <Button label={last[id] ? t('native.continue', lang) : t('story.start', lang)} icon="▶" onPress={() => nav.navigate('Reader', { id, index: start })} style={{ marginTop: space.xl }} />
+        <Button label={last[id] ? t('native.continue', lang) : t('story.start', lang)} icon="▶" onPress={() => (start > 0 ? requireAccount({ reason: 'continue', subject: getLocalizedText(story.title, lang) }, () => nav.navigate('Reader', { id, index: start })) : nav.navigate('Reader', { id, index: start }))} style={{ marginTop: space.xl }} />
         <Text style={styles.h2}>{t('native.chapters', lang)}</Text>
         {chapters.map((ch, i) => (
           <Press key={ch.id} accessibilityRole="button" onPress={() => (i > 0 ? requireAccount({ reason: 'continue', subject: getLocalizedText(story.title, lang) }, () => nav.navigate('Reader', { id, index: i })) : nav.navigate('Reader', { id, index: i }))} style={styles.row}>
