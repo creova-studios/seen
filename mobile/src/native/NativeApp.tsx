@@ -13,6 +13,7 @@ import { Explore } from './screens/Explore';
 import { ForYou } from './screens/ForYou';
 import { CreateFlow, CreateHub, CreateIntro } from './screens/Create';
 import { Funding, FundingDetail } from './screens/Funding';
+import { CollectionDetail } from './screens/Collections';
 import { Library, Profile } from './screens/Others';
 import { Reader } from './screens/Reader';
 import { Story } from './screens/Story';
@@ -40,6 +41,7 @@ const linking = {
       Reader: 'read/:id',
       Funding: 'funding',
       FundingDetail: 'funding/:id',
+      CollectionDetail: 'collection/:id',
       Notifications: 'notifications',
       Privacy: 'privacy',
       Tabs: {
@@ -128,6 +130,7 @@ function Root() {
         <Stack.Screen name="CreateHub" component={CreateHub} options={{ presentation: 'modal' }} />
         <Stack.Screen name="Funding" component={Funding} />
         <Stack.Screen name="FundingDetail" component={FundingDetail} />
+        <Stack.Screen name="CollectionDetail" component={CollectionDetail} />
         <Stack.Screen name="CreateFlow" component={CreateFlow} options={{ presentation: 'fullScreenModal' }} />
       </Stack.Navigator>
       </GuestProvider>

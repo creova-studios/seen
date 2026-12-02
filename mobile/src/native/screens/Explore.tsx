@@ -8,12 +8,14 @@ import { c, font, gutter, radius, space } from '../theme';
 import { Chip } from '../ui';
 import { StoryCard } from './ForYou';
 import { CreatorCard } from './CreatorCard';
+import { CollectionRow, useCollections } from './Collections';
 
 export function Explore() {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { lang, isFollowing } = useApp();
-  const [mode, setMode] = useState<'stories' | 'creators'>('stories');
+  const [mode, setMode] = useState<'stories' | 'creators' | 'collections'>('stories');
+  const collections = useCollections();
   const all = usePublicStories();
   const topics = useMemo(() => {
     const n = new Map<string, number>();
@@ -37,16 +39,16 @@ export function Explore() {
     <View style={{ flex: 1, backgroundColor: c.canvas, paddingTop: insets.top }}>
       <FlatList
         key={mode}
-        data={(mode === 'stories' ? shown : getCreators()) as any[]}
-        numColumns={2}
+        data={(mode === 'stories' ? shown : mode === 'creators' ? getCreators() : (collections.list ?? [])) as any[]}
+        numColumns={mode === 'collections' ? 1 : 2}
         keyExtractor={s => s.id}
         columnWrapperStyle={{ gap: space.md, paddingHorizontal: gutter, marginBottom: space.lg }}
         ListHeaderComponent={
           <View>
             <Text style={styles.h1}>{t('nav.explore', lang)}</Text>
             <View style={styles.seg}>
-              {(['stories', 'creators'] as const).map(m => (
-                <Chip key={m} label={t(m === 'stories' ? 'native.stories' : 'native.creators', lang)} selected={mode === m} onPress={() => setMode(m)} />
+              {(['stories', 'creators', 'collections'] as const).map(m => (
+                <Chip key={m} label={t(m === 'stories' ? 'native.stories' : m === 'creators' ? 'native.creators' : 'native.collections', lang)} selected={mode === m} onPress={() => setMode(m)} />
               ))}
             </View>
             {mode === 'stories' && <TextInput
@@ -70,13 +72,19 @@ export function Explore() {
             <View style={{ flex: 1 }}>
               <StoryCard story={item} wide onPress={() => nav.navigate('Story', { id: item.id })} />
             </View>
-          ) : (
+          ) : mode === 'creators' ? (
             <View style={{ flex: 1 }}>
               <CreatorCard creator={item} following={isFollowing(item.id)} onPress={() => nav.navigate('Creator', { id: item.id })} />
             </View>
+          ) : (
+            <CollectionRow collection={item} saved={collections.saved.includes(item.id)} onPress={() => nav.navigate('CollectionDetail', { id: item.id })} />
           )
         }
-        ListEmptyComponent={<Text style={styles.empty}>{t('native.noMatch', lang)}</Text>}
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            {mode === 'collections' && collections.list === null ? '…' : t(mode === 'collections' ? 'native.collection.empty' : 'native.noMatch', lang)}
+          </Text>
+        }
         contentContainerStyle={{ paddingBottom: space.xxl }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor="#fff" colors={['#fff']} />}
       />
