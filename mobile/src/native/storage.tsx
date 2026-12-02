@@ -42,9 +42,11 @@ interface Persisted {
   /** Funding listings they track, and the checklist steps they ticked for each. */
   fundingTracked: string[];
   fundingSteps: Record<string, number[]>;
+  /** Reader display preferences: text size and page theme. */
+  readerPrefs: { size: 's' | 'm' | 'l'; theme: 'dark' | 'sepia' | 'paper' };
 }
 const KEY = 'seen.native.v1';
-const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {} };
+const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {}, readerPrefs: { size: 'm', theme: 'dark' } };
 
 const ACCOUNTS = 'seen.native.accounts.v1';
 const accountStore: AccountStore = {
@@ -105,6 +107,7 @@ interface AppState extends Persisted {
   toggleFollow: (creatorId: string) => void;
   isFollowing: (creatorId: string) => boolean;
   rememberChapter: (storyId: string, index: number) => void;
+  setReaderPrefs: (p: Partial<Persisted['readerPrefs']>) => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -202,7 +205,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           if (id) scrubDeletedAccount(id);
           setUser(null);
           syncSharedAuthSession(null);
-          update(p => ({ ...DEFAULT, lang: p.lang, onboarded: true, guest: true, userId: null }));
+          update(p => ({ ...DEFAULT, lang: p.lang, readerPrefs: p.readerPrefs, onboarded: true, guest: true, userId: null }));
           return;
         }
         const id = user?.id;
@@ -211,7 +214,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         scrubDeletedAccount(id);
         setUser(null);
         syncSharedAuthSession(null);
-        update(p => ({ ...DEFAULT, lang: p.lang, onboarded: true, guest: true, userId: null }));
+        update(p => ({ ...DEFAULT, lang: p.lang, readerPrefs: p.readerPrefs, onboarded: true, guest: true, userId: null }));
       },
       enterGuest: () => update(p => ({ ...p, onboarded: true, guest: true })),
       setInterests: interests => update(p => ({ ...p, interests })),
@@ -228,6 +231,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleFollow: id => update(p => ({ ...p, following: p.following.includes(id) ? p.following.filter(x => x !== id) : [...p.following, id] })),
       isFollowing: id => data.following.includes(id),
       rememberChapter: (id, index) => update(p => ({ ...p, chapter: { ...p.chapter, [id]: index } })),
+      setReaderPrefs: p => update(prev => ({ ...prev, readerPrefs: { ...prev.readerPrefs, ...p } })),
     }),
     [data, ready, user, update],
   );

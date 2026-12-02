@@ -8,14 +8,63 @@ import { narrationFor } from '../narration';
 import { useApp } from '../storage';
 import { useGuest } from '../guest';
 import { c, font, gutter, radius, space } from '../theme';
-import { Button, Press } from '../ui';
+import { Button, Chip, Press } from '../ui';
 
 type ScrollViewHandle = { scrollTo: (o: { y?: number; animated?: boolean }) => void };
+
+const READ_SIZES = {
+  s: { fontSize: 17, lineHeight: 27 },
+  m: { fontSize: 18, lineHeight: 29 },
+  l: { fontSize: 21, lineHeight: 34 },
+} as const;
+
+const SIZE_LABELS = { s: 'reader.size.s', m: 'reader.size.m', l: 'reader.size.l' } as const;
+const THEME_LABELS = { dark: 'reader.theme.dark', sepia: 'reader.theme.sepia', paper: 'reader.theme.paper' } as const;
+
+const READ_THEMES = {
+  dark: {
+    bg: c.canvas,
+    card: '#1c1c1e',
+    border: c.border,
+    ink: '#fff',
+    soft: 'rgba(255,255,255,0.6)',
+    body: 'rgba(255,255,255,0.78)',
+    off: 'rgba(255,255,255,0.5)',
+    on: '#fff',
+    onBg: 'rgba(255,255,255,0.12)',
+    swatch: '#000',
+  },
+  sepia: {
+    bg: '#f4ead3',
+    card: '#fff8ea',
+    border: 'rgba(58,45,28,0.15)',
+    ink: '#3a2d1c',
+    soft: 'rgba(58,45,28,0.6)',
+    body: 'rgba(58,45,28,0.82)',
+    off: 'rgba(58,45,28,0.5)',
+    on: '#2e2416',
+    onBg: 'rgba(150,110,50,0.25)',
+    swatch: '#f4ead3',
+  },
+  paper: {
+    bg: '#ffffff',
+    card: '#ffffff',
+    border: 'rgba(0,0,0,0.1)',
+    ink: '#1c1917',
+    soft: 'rgba(28,25,23,0.6)',
+    body: 'rgba(28,25,23,0.8)',
+    off: 'rgba(28,25,23,0.5)',
+    on: '#0c0a09',
+    onBg: 'rgba(0,0,0,0.08)',
+    swatch: '#ffffff',
+  },
+} as const;
 
 export function Reader() {
   const nav = useNavigation<any>();
   const { id, index = 0 } = useRoute<any>().params as { id: string; index?: number };
-  const { lang, rememberChapter } = useApp();
+  const { lang, rememberChapter, readerPrefs, setReaderPrefs } = useApp();
+  const [displayOpen, setDisplayOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const player = usePlayer();
   const { requireAccount } = useGuest();
@@ -68,14 +117,39 @@ export function Reader() {
   if (!chapter || !story) return null;
   const canNext = i < chapters.length - 1;
   const ended = player.status === 'ended';
+  const pal = READ_THEMES[readerPrefs.theme];
+  const sz = READ_SIZES[readerPrefs.size];
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+    <View style={{ flex: 1, backgroundColor: pal.bg }}>
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
-        <Press accessibilityRole="button" accessibilityLabel="Close" onPress={() => nav.goBack()} style={styles.round}><Text style={styles.glyph}>⌄</Text></Press>
-        <Text style={styles.topTitle} numberOfLines={1}>{getLocalizedText(story.title, lang)}</Text>
-        <View style={{ width: 44 }} />
+        <Press accessibilityRole="button" accessibilityLabel="Close" onPress={() => nav.goBack()} style={styles.round}><Text style={[styles.glyph, { color: pal.ink }]}>⌄</Text></Press>
+        <Text style={[styles.topTitle, { color: pal.soft }]} numberOfLines={1}>{getLocalizedText(story.title, lang)}</Text>
+        <Press accessibilityRole="button" accessibilityLabel={t('reader.display', lang)} onPress={() => setDisplayOpen(v => !v)} style={styles.round}><Text style={[styles.displayGlyph, { color: pal.ink }]}>Aa</Text></Press>
       </View>
+
+      {displayOpen ? (
+        <View style={[styles.displayWrap, { top: insets.top + 56 }]} pointerEvents="box-none">
+          <Press style={StyleSheet.absoluteFill} onPress={() => setDisplayOpen(false)} />
+          <View style={[styles.displayCard, { backgroundColor: pal.card, borderColor: pal.border }]}>
+            <Text style={[styles.displayLabel, { color: pal.soft }]}>{t('reader.size', lang)}</Text>
+            <View style={styles.displayRow}>
+              {(['s', 'm', 'l'] as const).map(size => (
+                <Chip key={size} label={t(SIZE_LABELS[size], lang)} selected={readerPrefs.size === size} onPress={() => setReaderPrefs({ size })} />
+              ))}
+            </View>
+            <Text style={[styles.displayLabel, { color: pal.soft, marginTop: space.md }]}>{t('reader.theme', lang)}</Text>
+            <View style={styles.displayRow}>
+              {(['dark', 'sepia', 'paper'] as const).map(theme => (
+                <Press key={theme} accessibilityRole="button" accessibilityState={{ selected: readerPrefs.theme === theme }} accessibilityLabel={t(THEME_LABELS[theme], lang)} onPress={() => setReaderPrefs({ theme })} style={styles.themePick}>
+                  <View style={[styles.swatch, { backgroundColor: READ_THEMES[theme].swatch, borderColor: readerPrefs.theme === theme ? pal.ink : pal.border }, readerPrefs.theme === theme && { borderWidth: 2 }]} />
+                  <Text style={{ color: pal.ink, fontSize: 11 }}>{t(THEME_LABELS[theme], lang)}</Text>
+                </Press>
+              ))}
+            </View>
+          </View>
+        </View>
+      ) : null}
 
       <ScrollView
         ref={scroller as never}
@@ -83,14 +157,14 @@ export function Reader() {
         onScrollBeginDrag={() => setPaused(true)}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: space.xxl }}
       >
-        <Text style={styles.eyebrow}>{`CHAPTER ${chapter.order} OF ${chapters.length}`}</Text>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.eyebrow, { color: pal.soft }]}>{`CHAPTER ${chapter.order} OF ${chapters.length}`}</Text>
+        <Text style={[styles.title, { color: pal.ink }]}>{title}</Text>
         <View onLayout={e => { setTextTop(e.nativeEvent.layout.y); setTextH(e.nativeEvent.layout.height); }}>
-          <Text selectable style={styles.body}>
+          <Text selectable style={[styles.body, sz]}>
             {sentences.map((s, k) => {
               const on = lit && k === current;
               return (
-                <Text key={k} style={on ? styles.on : lit ? styles.off : styles.plain}>
+                <Text key={k} style={on ? { color: pal.on, backgroundColor: pal.onBg } : lit ? { color: pal.off } : { color: pal.body }}>
                   {s}
                   {k < sentences.length - 1 ? ' ' : ''}
                 </Text>
@@ -159,10 +233,14 @@ const styles = StyleSheet.create({
   eyebrow: { color: c.muted, fontSize: 11, letterSpacing: 2.4, marginTop: space.lg },
   title: { color: c.text, fontFamily: font.display, fontSize: 30, lineHeight: 36, marginTop: space.sm, marginBottom: space.lg },
   body: { fontSize: 18, lineHeight: 29 },
-  plain: { color: 'rgba(255,255,255,0.78)' },
-  off: { color: 'rgba(255,255,255,0.55)' },
-  on: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.12)' },
   followWrap: { position: 'absolute', left: 0, right: 0, bottom: 230, alignItems: 'center' },
+  displayGlyph: { fontSize: 15, fontWeight: '700' },
+  displayWrap: { position: 'absolute', right: gutter, left: gutter, zIndex: 10 },
+  displayCard: { borderRadius: radius.md, borderWidth: 1, padding: space.md, maxWidth: 340, alignSelf: 'flex-end' },
+  displayLabel: { fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: space.sm },
+  displayRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  themePick: { alignItems: 'center', gap: 4, minWidth: 56 },
+  swatch: { width: 40, height: 40, borderRadius: radius.sm, borderWidth: 1 },
   controls: { borderTopWidth: 1, borderTopColor: c.border, backgroundColor: 'rgba(0,0,0,0.95)', paddingHorizontal: gutter, paddingTop: space.md },
   alert: { color: c.error, fontSize: 13, marginBottom: space.sm },
   track: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)', overflow: 'hidden' },
