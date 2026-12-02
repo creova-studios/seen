@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -57,6 +58,8 @@ interface PlayerApi {
   elapsed: number;
   duration: number;
   rate: number;
+  /** Total seconds of narration actually heard, persisted on-device. */
+  listenSeconds: number;
   load: (t: Track, autoplay?: boolean) => void;
   toggle: () => void;
   play: () => void;
@@ -92,12 +95,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const rateRef = useRef(1);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const sourceRef = useRef<'recording' | 'voice' | null>(null);
+  const listenPending = useRef(0);
+  const listenTotal = useRef(0);
+  const [listenSeconds, setListenSeconds] = useState(0);
 
   const set = useCallback((s: Status) => {
     statusRef.current = s;
     setStatus(s);
   }, []);
   const setTime = useCallback((e: number, d?: number) => {
+    // Bank heard time only while playing, and only for small forward steps —
+    // a jump larger than a normal status tick is a seek, not listening.
+    const delta = e - elapsedRef.current;
+    if (statusRef.current === 'playing' && delta > 0 && delta <= 2) listenPending.current += delta;
     elapsedRef.current = e;
     setElapsed(e);
     if (d !== undefined) {
@@ -106,8 +116,28 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const flushListen = useCallback(() => {
+    if (listenPending.current <= 0) return;
+    listenTotal.current += listenPending.current;
+    listenPending.current = 0;
+    setListenSeconds(Math.floor(listenTotal.current));
+    AsyncStorage.setItem('seen.listenSeconds', String(Math.floor(listenTotal.current))).catch(() => {});
+  }, []);
+
   useEffect(() => {
     configureAudio();
+    AsyncStorage.getItem('seen.listenSeconds')
+      .then(v => {
+        listenTotal.current = Number(v) || 0;
+        setListenSeconds(Math.floor(listenTotal.current));
+      })
+      .catch(() => {});
+    const iv = setInterval(flushListen, 30_000);
+    return () => {
+      clearInterval(iv);
+      flushListen();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const clearTick = () => {
@@ -165,6 +195,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(
     (t: Track, autoplay = false) => {
+      flushListen();
       teardown();
       trackRef.current = t;
       setTrack(t);
@@ -197,7 +228,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (autoplay) speakFrom(0);
       }
     },
-    [set, setTime, speakFrom, teardown],
+    [set, setTime, speakFrom, teardown, flushListen],
   );
 
   const play = useCallback(() => {
@@ -210,13 +241,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const pause = useCallback(() => {
     if (statusRef.current !== 'playing') return;
+    flushListen();
     if (sourceRef.current === 'recording') audio.current?.pause();
     else {
       Speech.stop();
       clearTick();
       set('paused');
     }
-  }, [set]);
+  }, [set, flushListen]);
 
   const toggle = useCallback(() => (statusRef.current === 'playing' ? pause() : play()), [pause, play]);
 
@@ -233,6 +265,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const skip = useCallback((seconds: number) => seek((elapsedRef.current + seconds) / Math.max(1, durationRef.current)), [seek]);
 
   const stop = useCallback(() => {
+    flushListen();
     teardown();
     trackRef.current = null;
     sourceRef.current = null;
@@ -240,7 +273,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setSource(null);
     setTime(0, 0);
     set('idle');
-  }, [set, setTime, teardown]);
+  }, [set, setTime, teardown, flushListen]);
 
   const setRate = useCallback(
     (r: number) => {
@@ -255,8 +288,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => teardown, [teardown]);
 
   const value = useMemo<PlayerApi>(
-    () => ({ track, status, source, progress: duration > 0 ? Math.min(1, elapsed / duration) : 0, elapsed, duration, rate, load, toggle, play, pause, seek, skip, stop, setRate }),
-    [track, status, source, elapsed, duration, rate, load, toggle, play, pause, seek, skip, stop, setRate],
+    () => ({ track, status, source, progress: duration > 0 ? Math.min(1, elapsed / duration) : 0, elapsed, duration, rate, listenSeconds, load, toggle, play, pause, seek, skip, stop, setRate }),
+    [track, status, source, elapsed, duration, rate, listenSeconds, load, toggle, play, pause, seek, skip, stop, setRate],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

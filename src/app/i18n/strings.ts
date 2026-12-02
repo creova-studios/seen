@@ -340,6 +340,7 @@ export const STRINGS = {
   "native.reading.streak": { en: "Day streak", fr: "Série de jours", es: "Días seguidos" },
   "native.reading.days": { en: "Days read", fr: "Jours de lecture", es: "Días de lectura" },
   "native.reading.finished": { en: "Finished", fr: "Terminées", es: "Terminadas" },
+  "native.reading.minutes": { en: "Minutes", fr: "Minutes", es: "Minutos" },
   "native.collection.stories": { en: "Stories in this collection", fr: "Histoires de cette collection", es: "Historias de esta colección" },
   "native.follow": { en: "Follow", fr: "Suivre", es: "Seguir" },
   "native.following": { en: "Following", fr: "Suivi", es: "Siguiendo" },
