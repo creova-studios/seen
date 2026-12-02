@@ -4,7 +4,7 @@
  * row-level security decides what is allowed.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { backend } from "../backend";
+import { backend, serviceEnv } from "../backend";
 import { DbError, type NoteRow, type PrefsRow, type ReportRow, type SafetyDb } from "./db";
 
 export function createSafetyDb(client: SupabaseClient): SafetyDb {
@@ -64,7 +64,7 @@ let clientPromise: Promise<SupabaseClient> | null = null;
 /** One shared client. PKCE keeps auth codes in the query string so they never collide with the #/ routes. */
 export function getSupabaseClient(): Promise<SupabaseClient> {
   clientPromise ??= import("@supabase/supabase-js").then(({ createClient }) => {
-    const env = import.meta.env as Record<string, string | undefined>;
+    const env = serviceEnv();
     if (backend.mode !== "supabase") throw new Error("Supabase is not configured");
     return createClient(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_ANON_KEY!, {
       auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },

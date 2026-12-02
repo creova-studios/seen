@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthError, passwordChecks } from '../auth';
+import { remoteAuthEnabled } from '../remoteAuth';
 import { t } from '../data';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
@@ -31,8 +32,15 @@ export function Account() {
       else await signIn(email, password);
       if (!params.firstRun) nav.goBack(); // first run: the app switches to the main screens by itself
     } catch (e) {
-      const code = e instanceof AuthError ? e.code : 'wrong';
-      setError(t(code === 'exists' ? 'native.acct.exists' : code === 'weak' ? 'native.acct.weak' : 'native.acct.wrong', lang));
+      const code = e instanceof AuthError ? e.code : 'error';
+      const key =
+        code === 'exists' ? 'native.acct.exists'
+        : code === 'weak' ? 'native.acct.weak'
+        : code === 'wrong' ? 'native.acct.wrong'
+        : code === 'confirm' ? 'native.acct.confirm'
+        : code === 'offline' ? 'auth.offline'
+        : 'native.acct.err';
+      setError(t(key, lang));
     } finally {
       setBusy(false);
     }
@@ -58,7 +66,7 @@ export function Account() {
         <Press accessibilityRole="button" onPress={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }} style={styles.switch}>
           <Text style={styles.switchText}>{mode === 'signup' ? t('native.acct.toSignin', lang) : t('native.acct.toCreate', lang)}</Text>
         </Press>
-        <Text style={styles.local}>{t('native.acct.local', lang)}</Text>
+        <Text style={styles.local}>{t(remoteAuthEnabled() ? 'native.acct.cloud' : 'native.acct.local', lang)}</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

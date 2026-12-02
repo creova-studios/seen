@@ -5,6 +5,7 @@ import './polyfill';
 import { hydrateLocalStorage } from './polyfill';
 import { syncPublishedStoriesFromBackend, type Language } from './data';
 import { deleteAccount as deleteLocalAccount, findAccount, signIn as signInLocal, signUp as signUpLocal, type Account, type AccountStore, type Me } from './auth';
+import { remoteAuthEnabled, remoteDeleteAccount, remoteSession, remoteSignIn, remoteSignOut, remoteSignUp } from './remoteAuth';
 
 function syncSharedAuthSession(me: Me | null, role: 'viewer' | 'creator' = 'creator') {
   try {
@@ -123,7 +124,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       .then(async raw => {
         const saved = raw ? { ...DEFAULT, ...(JSON.parse(raw) as Partial<Persisted>) } : DEFAULT;
         setData(saved);
-        if (saved.userId) {
+        if (remoteAuthEnabled()) {
+          try {
+            const me = await remoteSession();
+            setUser(me);
+            syncSharedAuthSession(me);
+          } catch {
+            setUser(null);
+          }
+        } else if (saved.userId) {
           const found = await findAccount(accountStore, saved.userId);
           setUser(found);
           syncSharedAuthSession(found);
@@ -148,23 +157,47 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       ready,
       user,
       signUp: async input => {
+        if (remoteAuthEnabled()) {
+          const me = await remoteSignUp(input);
+          setUser(me);
+          syncSharedAuthSession(me);
+          update(p => ({ ...p, userId: me.id, onboarded: true, guest: false }));
+          return;
+        }
         const me = await signUpLocal(accountStore, sha, input, () => Crypto.randomUUID());
         setUser(me);
         syncSharedAuthSession(me);
         update(p => ({ ...p, userId: me.id, onboarded: true, guest: false }));
       },
       signIn: async (email, password) => {
+        if (remoteAuthEnabled()) {
+          const me = await remoteSignIn(email, password);
+          setUser(me);
+          syncSharedAuthSession(me);
+          update(p => ({ ...p, userId: me.id, onboarded: true, guest: false }));
+          return;
+        }
         const me = await signInLocal(accountStore, sha, email, password);
         setUser(me);
         syncSharedAuthSession(me);
         update(p => ({ ...p, userId: me.id, onboarded: true, guest: false }));
       },
       signOut: () => {
+        if (remoteAuthEnabled()) void remoteSignOut().catch(() => {});
         setUser(null);
         syncSharedAuthSession(null);
         update(p => ({ ...p, userId: null, guest: true }));
       },
       deleteAccount: async () => {
+        if (remoteAuthEnabled()) {
+          await remoteDeleteAccount();
+          const id = user?.id;
+          if (id) scrubDeletedAccount(id);
+          setUser(null);
+          syncSharedAuthSession(null);
+          update(p => ({ ...DEFAULT, lang: p.lang, onboarded: true, guest: true, userId: null }));
+          return;
+        }
         const id = user?.id;
         if (!id) return;
         await deleteLocalAccount(accountStore, id);

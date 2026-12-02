@@ -18,7 +18,7 @@ Scan the QR code with the Camera app (iPhone) or the Expo Go app (Android), on t
 
 - First-run onboarding: language, the protected S.E.E.N entry and manifesto screens, purpose, interests and account.
 - Tabs: For You, Explore, Create, Library and Profile, plus story, reader, creator, funding, account and privacy screens.
-- Local accounts stored on the phone for beta; the shared services layer can move to Supabase without changing screens.
+- Accounts: device-local by default. Build with Supabase auth by setting `EXPO_PUBLIC_BACKEND=supabase`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (Metro inlines `EXPO_PUBLIC_*`); sessions persist via AsyncStorage and account deletion calls the `delete_my_account` RPC. Without them the app falls back to on-device accounts.
 - Safety and privacy: report a story or creator profile, send a private note to a creator, review the notes inbox and unblock readers.
 - Audio player with bundled narration and a device-voice fallback.
 
@@ -35,4 +35,5 @@ npx expo export --platform ios   # proves the iOS bundle builds
 - Real-device testing: bundles and tests pass, but the app has not been run end to end on physical iPhone/Android hardware yet.
 - Store builds: `eas.json` has the profiles. The fastest beta path is an Expo/EAS internal or preview build (`eas build --profile preview`); App Store/TestFlight needs an Apple Developer account, Play needs a Google Play account.
 - Deep links (`seen://story/...`) are not mapped to screens yet.
-- Backend auth, real notifications and push are deferred; mobile accounts are local-only for now.
+- Push notifications: the in-app inbox exists, but there are no remote/push notifications yet.
+- Deep-link session flows (email confirmation, password reset) are not wired on native; Supabase email confirmation requires the user to confirm on the web, then sign in on the phone.

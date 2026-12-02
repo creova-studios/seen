@@ -14,7 +14,7 @@ export interface AccountStore {
   save(accounts: Account[]): Promise<void>;
 }
 export type Hasher = (text: string) => Promise<string>;
-export type AuthErrorCode = 'exists' | 'wrong' | 'weak' | 'invalid';
+export type AuthErrorCode = 'exists' | 'wrong' | 'weak' | 'invalid' | 'confirm' | 'offline' | 'error';
 export class AuthError extends Error {
   constructor(public code: AuthErrorCode) {
     super(code);
