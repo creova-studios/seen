@@ -431,6 +431,7 @@ export const STRINGS = {
   "native.create.submissions": { en: "Submissions", fr: "Envois", es: "Envíos" },
   "native.create.reviewNote": { en: "Editorial note", fr: "Note de la rédaction", es: "Nota editorial" },
   "native.create.resubmit": { en: "Resubmit", fr: "Renvoyer", es: "Reenviar" },
+  "native.create.edit": { en: "Edit", fr: "Modifier", es: "Editar" },
   "native.create.withdraw": { en: "Withdraw", fr: "Retirer", es: "Retirar" },
   "native.create.withdrawConfirm": { en: "Withdraw this story? It leaves review or the catalogue.", fr: "Retirer cette histoire ? Elle quitte la révision ou le catalogue.", es: "¿Retirar esta historia? Sale de la revisión o del catálogo." },
   "native.create.actionFailed": { en: "That didn't work. Try again.", fr: "Cela n'a pas fonctionné. Réessayez.", es: "No funcionó. Inténtalo de nuevo." },

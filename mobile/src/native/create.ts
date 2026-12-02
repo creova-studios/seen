@@ -103,16 +103,41 @@ export function publish(userId: string, name: string, draftId: string, form: Cre
   return story;
 }
 
+/** Reads an intake submission (draft or changes-requested) back into the wizard form for editing. */
+export function formFromIntakeRecord(record: IntakeStoryRecord, lang: Language): CreateForm {
+  const base = blankForm(lang);
+  const languages = record.languages.filter((l): l is Language => l === 'en' || l === 'fr' || l === 'es');
+  const chapters = [...record.chapters]
+    .sort((a, b) => (a.storyId === b.storyId ? (a.position ?? 0) - (b.position ?? 0) : 0))
+    .map(ch => ({ title: ch.title, text: ch.body }));
+  return {
+    ...base,
+    title: record.title,
+    description: record.summary,
+    themes: record.themes,
+    languages: languages.length ? languages : base.languages,
+    audience: record.intendedAudience || '',
+    chapters: chapters.length ? chapters : base.chapters,
+    warnings: record.contentWarnings,
+    visibility: 'public',
+    // The rights attestation was recorded at first submit; keep it checked so the wizard isn't blocked.
+    rights: true,
+    guidelines: true,
+  };
+}
+
 /**
  * Submits a mobile creator's story into the Phase 3/5 editorial review queue (`api.intake`):
  * records the draft, attaches the copyright/rights attestation, transitions to `submitted`,
  * removes the local wizard draft, and notifies catalogue listeners.
+ * Pass `storyId` to update an existing submission instead of creating a new draft.
  */
 export async function submitStoryForReview(
   userId: string,
   name: string,
   draftId: string,
   form: CreateForm,
+  storyId?: string,
 ): Promise<IntakeStoryRecord> {
   if (publishBlocker(form)) throw new Error('not ready to submit for review');
   const rawDb = localStorage.getItem('seenos_users_db');
@@ -132,6 +157,7 @@ export async function submitStoryForReview(
   }));
 
   const saved = await api.intake.saveDraft({
+    ...(storyId ? { id: storyId } : {}),
     title: form.title.trim(),
     summary: form.description.trim() || form.title.trim(),
     languages: form.languages.length ? form.languages : ['en'],

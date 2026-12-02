@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  AUDIENCES, blankForm, formFromDraft, myDrafts, myStories, newDraftId, publish, publishBlocker, removeDraft, saveDraft, submitStoryForReview, THEMES, toggle, WARNINGS, type CreateForm,
+  AUDIENCES, blankForm, formFromDraft, formFromIntakeRecord, myDrafts, myStories, newDraftId, publish, publishBlocker, removeDraft, saveDraft, submitStoryForReview, THEMES, toggle, WARNINGS, type CreateForm,
 } from '../create';
 import { api, type IntakeStoryRecord, type StoryLifecycleStatus } from '@seen/services';
 import { getLocalizedText, syncPublishedStoriesFromBackend, t, type Language } from '../data';
@@ -108,6 +108,9 @@ export function CreateHub() {
             {sub.status === 'changes_requested' && (
               <Button label={t('native.create.resubmit', lang)} variant="secondary" onPress={() => { api.intake.submitForReview(sub.id).then(reload).catch(() => Alert.alert(t('native.create.actionFailed', lang))); }} />
             )}
+            {(sub.status === 'draft' || sub.status === 'changes_requested') && (
+              <Button label={t('native.create.edit', lang)} variant="secondary" onPress={() => nav.navigate('CreateFlow', { draftId: sub.id, editId: sub.id })} />
+            )}
             {sub.status !== 'withdrawn' && sub.status !== 'removed' && sub.status !== 'draft' && (
               <Button label={t('native.create.withdraw', lang)} variant="secondary" onPress={() => void withdrawSubmission(sub.id, lang, reload)} />
             )}
@@ -178,7 +181,8 @@ export function CreateFlow() {
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
   const { lang, user } = useApp();
-  const draftId: string = route.params.draftId;
+  const editId: string | undefined = route.params.editId;
+  const draftId: string = route.params.draftId ?? editId ?? '';
   const [form, setForm] = useState<CreateForm>(() => blankForm(lang));
   const [step, setStep] = useState(1);
   const [message, setMessage] = useState<string | null>(null);
@@ -189,13 +193,25 @@ export function CreateFlow() {
   useEffect(() => {
     if (!user || loaded.current) return;
     loaded.current = true;
+    if (editId) {
+      api.intake
+        .listMyStories()
+        .then(list => {
+          const rec = list.find(s => s.id === editId);
+          if (rec && (rec.status === 'draft' || rec.status === 'changes_requested')) setForm(formFromIntakeRecord(rec, lang));
+        })
+        .catch(() => {});
+      return;
+    }
     const existing = myDrafts(user.id).find(d => d.id === draftId);
     if (existing) setForm(formFromDraft(existing, lang));
-  }, [user, draftId, lang]);
+  }, [user, draftId, editId, lang]);
 
   if (!user) return null;
   const set = (patch: Partial<CreateForm>) => setForm(f => ({ ...f, ...patch }));
   const persist = () => {
+    // Edits update the submission itself; there is no local draft to keep in step.
+    if (editId) return true;
     try {
       saveDraft(user.id, draftId, form);
       return true;
@@ -217,7 +233,7 @@ export function CreateFlow() {
       setSubmitting(true);
       setMessage(null);
       try {
-        const record = await submitStoryForReview(user.id, user.name, draftId, form);
+        const record = await submitStoryForReview(user.id, user.name, draftId, form, editId);
         setDone({ kind: 'submitted', id: record.id });
       } catch {
         setMessage(t('native.create.submitFailed', lang));
