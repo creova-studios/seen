@@ -6,9 +6,9 @@ import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { narrationFor } from '../narration';
 import { audioSetup, configureAudio } from '../player';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { t, usePublicStories, type Language } from '../data';
+import { readingStats, t, usePublicStories, type Language } from '../data';
 import { useApp } from '../storage';
-import { c, font, gutter, space } from '../theme';
+import { c, font, gutter, radius, space } from '../theme';
 import { Button, Chip } from '../ui';
 import { StoryCard } from './ForYou';
 
@@ -35,7 +35,8 @@ export function Library() {
 export function Profile() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<any>();
-  const { lang, setLang, user, signOut } = useApp();
+  const { lang, setLang, user, signOut, readDays, chapter } = useApp();
+  const stats = readingStats(readDays, chapter);
   const langs: [Language, string][] = [['en', 'English'], ['fr', 'Français'], ['es', 'Español']];
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.canvas }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: space.xxl }}>
@@ -57,6 +58,25 @@ export function Profile() {
         <>
           <Text style={styles.note}>{t('guest.banner', lang)}</Text>
           <View style={{ marginHorizontal: gutter, marginTop: space.lg, alignSelf: 'flex-start' }}><Button label={t('guest.cta.create', lang)} onPress={() => nav.navigate('Account', { mode: 'signup' })} /></View>
+        </>
+      )}
+      {stats.days > 0 && (
+        <>
+          <Text style={styles.h2}>{t('native.reading.title', lang)}</Text>
+          <View style={styles.statRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stats.streak}</Text>
+              <Text style={styles.statLabel}>{t('native.reading.streak', lang)}</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stats.days}</Text>
+              <Text style={styles.statLabel}>{t('native.reading.days', lang)}</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stats.finished}</Text>
+              <Text style={styles.statLabel}>{t('native.reading.finished', lang)}</Text>
+            </View>
+          </View>
         </>
       )}
       <View style={{ marginHorizontal: gutter, marginTop: space.lg, alignSelf: 'flex-start' }}><Button label={t('account.title', lang)} variant="secondary" onPress={() => nav.navigate('Privacy')} /></View>
@@ -117,5 +137,9 @@ const styles = StyleSheet.create({
   note: { color: c.secondary, fontSize: 15, lineHeight: 22, marginHorizontal: gutter, marginTop: space.sm },
   eyebrow: { color: c.accent, fontSize: 11, letterSpacing: 1.6, textTransform: 'uppercase' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginHorizontal: gutter, marginTop: space.md },
+  statRow: { flexDirection: 'row', gap: space.md, marginHorizontal: gutter, marginTop: space.md },
+  stat: { flex: 1, backgroundColor: c.surface, borderRadius: radius.md, paddingVertical: space.md, alignItems: 'center' },
+  statValue: { color: c.text, fontFamily: font.display, fontSize: 26 },
+  statLabel: { color: c.secondary, fontSize: 11, marginTop: 2, textAlign: 'center' },
   empty: { color: c.muted, textAlign: 'center', marginTop: space.xxl, marginHorizontal: gutter },
 });

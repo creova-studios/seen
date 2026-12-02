@@ -3,7 +3,7 @@ import * as Crypto from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import './polyfill';
 import { hydrateLocalStorage } from './polyfill';
-import { syncPublishedStoriesFromBackend, type Language } from './data';
+import { dayKey, syncPublishedStoriesFromBackend, type Language } from './data';
 import { cancelDeadlineAlerts, syncDeadlineAlerts } from './deadlineAlerts';
 import { deleteAccount as deleteLocalAccount, findAccount, signIn as signInLocal, signUp as signUpLocal, type Account, type AccountStore, type Me } from './auth';
 import { remoteAuthEnabled, remoteDeleteAccount, remoteSession, remoteSignIn, remoteSignOut, remoteSignUp } from './remoteAuth';
@@ -44,9 +44,11 @@ interface Persisted {
   fundingSteps: Record<string, number[]>;
   /** Reader display preferences: text size and page theme. */
   readerPrefs: { size: 's' | 'm' | 'l'; theme: 'dark' | 'sepia' | 'paper' };
+  /** Local days (YYYY-MM-DD) the reader opened a chapter — powers the streak. */
+  readDays: string[];
 }
 const KEY = 'seen.native.v1';
-const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {}, readerPrefs: { size: 'm', theme: 'dark' } };
+const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {}, readerPrefs: { size: 'm', theme: 'dark' }, readDays: [] };
 
 const ACCOUNTS = 'seen.native.accounts.v1';
 const accountStore: AccountStore = {
@@ -205,7 +207,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           if (id) scrubDeletedAccount(id);
           setUser(null);
           syncSharedAuthSession(null);
-          update(p => ({ ...DEFAULT, lang: p.lang, readerPrefs: p.readerPrefs, onboarded: true, guest: true, userId: null }));
+          update(p => ({ ...DEFAULT, lang: p.lang, readerPrefs: p.readerPrefs, readDays: p.readDays, onboarded: true, guest: true, userId: null }));
           return;
         }
         const id = user?.id;
@@ -214,7 +216,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         scrubDeletedAccount(id);
         setUser(null);
         syncSharedAuthSession(null);
-        update(p => ({ ...DEFAULT, lang: p.lang, readerPrefs: p.readerPrefs, onboarded: true, guest: true, userId: null }));
+        update(p => ({ ...DEFAULT, lang: p.lang, readerPrefs: p.readerPrefs, readDays: p.readDays, onboarded: true, guest: true, userId: null }));
       },
       enterGuest: () => update(p => ({ ...p, onboarded: true, guest: true })),
       setInterests: interests => update(p => ({ ...p, interests })),
@@ -230,7 +232,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       isSaved: id => data.saved.includes(id),
       toggleFollow: id => update(p => ({ ...p, following: p.following.includes(id) ? p.following.filter(x => x !== id) : [...p.following, id] })),
       isFollowing: id => data.following.includes(id),
-      rememberChapter: (id, index) => update(p => ({ ...p, chapter: { ...p.chapter, [id]: index } })),
+      rememberChapter: (id, index) =>
+        update(p => {
+          const today = dayKey(new Date());
+          const readDays = p.readDays.includes(today) ? p.readDays : [...p.readDays, today].slice(-500);
+          return { ...p, chapter: { ...p.chapter, [id]: index }, readDays };
+        }),
       setReaderPrefs: p => update(prev => ({ ...prev, readerPrefs: { ...prev.readerPrefs, ...p } })),
     }),
     [data, ready, user, update],

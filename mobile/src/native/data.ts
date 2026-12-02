@@ -124,3 +124,34 @@ export async function syncPublishedStoriesFromBackend(): Promise<number> {
 export { FUNDING_LISTINGS } from '@seen/services/data/fundingListings';
 export { formatAmount, formatStatus, isApplyable, opportunityStatus } from '@seen/services/funding';
 export type { FundingOpportunity } from '@seen/services/contracts';
+
+/** Local calendar day as YYYY-MM-DD — the key used for reading-day tracking. */
+export const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export interface ReadingStats {
+  /** Consecutive days with reading, ending today or yesterday. */
+  streak: number;
+  /** Distinct days the reader opened a chapter. */
+  days: number;
+  /** Stories the reader reached the final chapter of. */
+  finished: number;
+}
+
+/** Reading stats derived from on-device progress; pure given its inputs. */
+export function readingStats(readDays: string[], chapter: Record<string, number>, stories: StoryWorld[] = getPublicStories()): ReadingStats {
+  const days = new Set(readDays);
+  let streak = 0;
+  const cursor = new Date();
+  // A streak survives until the end of today: yesterday still counts this morning.
+  if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  while (days.has(dayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  const finished = stories.filter(s => {
+    const last = getChaptersForStory(s.id).length - 1;
+    return last >= 0 && (chapter[s.id] ?? -1) >= last;
+  }).length;
+  return { streak, days: days.size, finished };
+}
