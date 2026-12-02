@@ -1,11 +1,12 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  AUDIENCES, blankForm, formFromDraft, myDrafts, myStories, newDraftId, publish, publishBlocker, removeDraft, saveDraft, THEMES, toggle, WARNINGS, type CreateForm,
+  AUDIENCES, blankForm, formFromDraft, myDrafts, myStories, newDraftId, publish, publishBlocker, removeDraft, saveDraft, submitStoryForReview, THEMES, toggle, WARNINGS, type CreateForm,
 } from '../create';
-import { getLocalizedText, t, type Language } from '../data';
+import { api, type IntakeStoryRecord, type StoryLifecycleStatus } from '@seen/services';
+import { getLocalizedText, syncPublishedStoriesFromBackend, t, type Language } from '../data';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
 import { Button, Chip } from '../ui';
@@ -36,22 +37,83 @@ export function CreateIntro() {
   );
 }
 
-/** Your stories: published ones, drafts to resume, and the way to start a new one. */
+const statusLabel = (status: StoryLifecycleStatus, lang: Language) =>
+  t(`native.create.st.${status}` as 'native.create.st.draft', lang);
+
+/** Withdraws a submission after confirmation, then reloads the list. */
+async function withdrawSubmission(id: string, lang: Language, reload: () => void) {
+  Alert.alert(t('native.create.withdraw', lang), t('native.create.withdrawConfirm', lang), [
+    { text: t('edit.cancel', lang), style: 'cancel' },
+    {
+      text: t('native.create.withdraw', lang),
+      style: 'destructive',
+      onPress: () => {
+        api.intake.withdrawStory(id).then(reload).catch(() => Alert.alert(t('native.create.actionFailed', lang)));
+      },
+    },
+  ]);
+}
+
+/** Your stories: submissions in review, published ones, drafts to resume, and the way to start a new one. */
 export function CreateHub() {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { lang, user } = useApp();
   const [, refresh] = useState(0);
-  useEffect(() => nav.addListener('focus', () => refresh(n => n + 1)), [nav]);
+  const [subs, setSubs] = useState<IntakeStoryRecord[]>([]);
+  const loadSubs = () => {
+    api.intake.listMyStories().then(setSubs).catch(() => setSubs([]));
+  };
+  useEffect(() => {
+    const unsub = nav.addListener('focus', () => {
+      refresh(n => n + 1);
+      loadSubs();
+    });
+    loadSubs();
+    return unsub;
+  }, [nav]);
   const stories = user ? myStories(user.id) : [];
   const drafts = user ? myDrafts(user.id) : [];
+  const reload = () => {
+    refresh(n => n + 1);
+    loadSubs();
+  };
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.canvas }} contentContainerStyle={{ paddingTop: insets.top + space.lg, paddingBottom: space.xxl }}>
       <Text style={[styles.title, { marginHorizontal: gutter }]}>{t('native.create.yours', lang)}</Text>
       <View style={{ marginHorizontal: gutter, marginTop: space.md }}>
         <Button label={t('native.create.new', lang)} onPress={() => nav.navigate('CreateFlow', { draftId: newDraftId() })} />
       </View>
-      {stories.length === 0 && drafts.length === 0 && <Text style={styles.note}>{t('native.create.empty', lang)}</Text>}
+      {stories.length === 0 && drafts.length === 0 && subs.length === 0 && <Text style={styles.note}>{t('native.create.empty', lang)}</Text>}
+      {subs.length > 0 && <Text style={styles.h2}>{t('native.create.submissions', lang)}</Text>}
+      {subs.map(sub => (
+        <View key={sub.id} style={styles.row}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={async () => {
+              if (sub.status !== 'published') return;
+              await syncPublishedStoriesFromBackend();
+              nav.navigate('Story', { id: sub.id });
+            }}
+          >
+            <Text style={styles.rowTitle}>{sub.title}</Text>
+            <Text style={styles.meta}>
+              {statusLabel(sub.status, lang)} · v{sub.version}
+              {sub.reviewNotes ? ` · ${t('native.create.reviewNote', lang)}` : ''}
+            </Text>
+            {sub.reviewNotes ? <Text style={styles.hint}>{sub.reviewNotes}</Text> : null}
+          </Pressable>
+          <View style={styles.rowActions}>
+            {sub.status === 'published' && <Button label={t('native.create.view', lang)} variant="secondary" onPress={async () => { await syncPublishedStoriesFromBackend(); nav.navigate('Story', { id: sub.id }); }} />}
+            {sub.status === 'changes_requested' && (
+              <Button label={t('native.create.resubmit', lang)} variant="secondary" onPress={() => { api.intake.submitForReview(sub.id).then(reload).catch(() => Alert.alert(t('native.create.actionFailed', lang))); }} />
+            )}
+            {sub.status !== 'withdrawn' && sub.status !== 'removed' && sub.status !== 'draft' && (
+              <Button label={t('native.create.withdraw', lang)} variant="secondary" onPress={() => void withdrawSubmission(sub.id, lang, reload)} />
+            )}
+          </View>
+        </View>
+      ))}
       {drafts.length > 0 && <Text style={styles.h2}>{t('native.create.drafts', lang)}</Text>}
       {drafts.map(d => (
         <View key={d.id} style={styles.row}>
@@ -120,7 +182,8 @@ export function CreateFlow() {
   const [form, setForm] = useState<CreateForm>(() => blankForm(lang));
   const [step, setStep] = useState(1);
   const [message, setMessage] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<{ kind: 'published' | 'submitted'; id?: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -145,21 +208,38 @@ export function CreateFlow() {
     setMessage(null);
     if (persist()) setStep(to);
   };
-  const submit = () => {
+  const submit = async () => {
     const blocker = publishBlocker(form);
     if (blocker) return setMessage(t(blocker === 'needTitle' ? 'native.create.needTitle' : 'native.create.needConsent', lang));
+    if (submitting) return;
+    // Public stories go through editorial review (api.intake); private ones stay on this device.
+    if (form.visibility === 'public') {
+      setSubmitting(true);
+      setMessage(null);
+      try {
+        const record = await submitStoryForReview(user.id, user.name, draftId, form);
+        setDone({ kind: 'submitted', id: record.id });
+      } catch {
+        setMessage(t('native.create.submitFailed', lang));
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     try {
-      setDone(publish(user.id, user.name, draftId, form).id);
+      setDone({ kind: 'published', id: publish(user.id, user.name, draftId, form).id });
     } catch {
       setMessage(t('native.create.failed', lang));
     }
   };
 
   if (done) {
+    const submitted = done.kind === 'submitted';
     return (
       <View style={{ flex: 1, backgroundColor: c.canvas, padding: gutter, paddingTop: insets.top + space.xxl }}>
-        <Text accessibilityRole="header" style={styles.title}>{t('native.create.done', lang)}</Text>
-        <Button label={t('native.create.view', lang)} onPress={() => nav.replace('Story', { id: done })} style={{ marginTop: space.xl }} />
+        <Text accessibilityRole="header" style={styles.title}>{t(submitted ? 'native.create.submitted' : 'native.create.done', lang)}</Text>
+        {submitted ? <Text style={styles.note}>{t('native.create.submittedBody', lang)}</Text> : null}
+        {!submitted && done.id ? <Button label={t('native.create.view', lang)} onPress={() => nav.replace('Story', { id: done.id })} style={{ marginTop: space.xl }} /> : null}
         <Button label={t('native.create.yours', lang)} variant="secondary" onPress={() => nav.replace('CreateHub')} style={{ marginTop: space.md }} />
       </View>
     );
@@ -233,7 +313,7 @@ export function CreateFlow() {
 
         <View style={styles.nav}>
           {step > 1 ? <Button label={t('native.create.back', lang)} variant="secondary" onPress={() => go(step - 1)} /> : <Button label={t('creator.intro.later', lang)} variant="secondary" onPress={() => { persist(); nav.goBack(); }} />}
-          {step < STEPS ? <Button label={t('native.create.next', lang)} onPress={() => go(step + 1)} /> : <Button label={t('native.create.publish', lang)} onPress={submit} />}
+          {step < STEPS ? <Button label={t('native.create.next', lang)} onPress={() => go(step + 1)} /> : <Button label={t(form.visibility === 'public' ? 'native.create.submitReview' : 'native.create.publish', lang)} onPress={() => void submit()} />}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -139,13 +139,40 @@ describe('create wizard', () => {
     await fireEvent.press(screen.getByLabelText('Next'));
     await waitFor(() => expect(screen.getByLabelText('Next')).toBeTruthy());
     await fireEvent.press(screen.getByLabelText('Next'));
-    await waitFor(() => expect(screen.getByLabelText('Publish')).toBeTruthy());
-    await fireEvent.press(screen.getByLabelText('Publish'));
+    await waitFor(() => expect(screen.getByLabelText('Submit for review')).toBeTruthy());
+    await fireEvent.press(screen.getByLabelText('Submit for review'));
     await waitFor(() => expect(screen.getByText('Confirm both boxes to publish.')).toBeTruthy());
+    await fireEvent.press(screen.getByLabelText('I have the right to share this story'));
+    await fireEvent.press(screen.getByLabelText('I accept the community guidelines'));
+    await fireEvent.press(screen.getByLabelText('Submit for review'));
+    await waitFor(() => expect(screen.getByText('Sent for review')).toBeTruthy());
+    // Public stories go to editorial review, not straight into the catalogue
+    const subs = await api.intake.listMyStories();
+    expect(subs.some(s => s.title === 'River Song' && s.status === 'submitted')).toBe(true);
+    expect(getPublicStories().some(s => s.title.en === 'River Song')).toBe(false);
+  });
+
+  it('publishes private stories straight to the device', async () => {
+    await mount();
+    await fireEvent.press(screen.getByTestId('seed'));
+    await waitFor(() => expect(screen.getByTestId('seed')).toHaveTextContent('in'));
+    await waitFor(() => expect(screen.getByLabelText('Start a new story')).toBeTruthy());
+    await fireEvent.press(screen.getByLabelText('Start a new story'));
+    await waitFor(() => expect(screen.getByLabelText('Title')).toBeTruthy());
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Quiet Hours');
+    await fireEvent.press(screen.getByLabelText('Next'));
+    await waitFor(() => expect(screen.getByLabelText('Chapter title 1')).toBeTruthy());
+    await fireEvent.changeText(screen.getByLabelText('Chapter title 1'), 'One');
+    await fireEvent.changeText(screen.getByLabelText('Chapter text 1'), 'The house was still.');
+    await fireEvent.press(screen.getByLabelText('Next'));
+    await waitFor(() => expect(screen.getByText('Only me')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Only me'));
+    await fireEvent.press(screen.getByLabelText('Next'));
+    await waitFor(() => expect(screen.getByLabelText('Publish')).toBeTruthy());
     await fireEvent.press(screen.getByLabelText('I have the right to share this story'));
     await fireEvent.press(screen.getByLabelText('I accept the community guidelines'));
     await fireEvent.press(screen.getByLabelText('Publish'));
     await waitFor(() => expect(screen.getByText('Your story is published')).toBeTruthy());
-    expect(getPublicStories().some(s => s.id.startsWith('user_'))).toBe(true);
+    expect(getPublicStories().some(s => s.id.startsWith('user_'))).toBe(false);
   });
 });
