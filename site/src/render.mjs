@@ -3,7 +3,7 @@ import { mascot, spot, sparkle, burst, study } from "./art.mjs";
 import { seeds } from "./seeds.mjs";
 import { invite, withInvite } from "./invite.mjs";
 
-export const PAGES = ["home", "terms", "privacy"];
+export const PAGES = ["home", "terms", "privacy", "app-privacy", "app-terms"];
 
 const escapeHtml = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

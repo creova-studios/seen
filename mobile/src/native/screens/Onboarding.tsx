@@ -18,12 +18,22 @@ export function LanguageStep() {
   const { lang, setLang } = useApp();
   const opts: [Language, string][] = [['en', 'English'], ['fr', 'Français'], ['es', 'Español']];
   return (
-    <View style={{ flex: 1, backgroundColor: c.canvas, padding: gutter, paddingTop: insets.top + space.xxl, justifyContent: 'center' }}>
-      <Text style={styles.big} accessibilityRole="header">{t('native.lang.title', lang)}</Text>
-      <View style={{ gap: space.md, marginTop: space.xl }}>
-        {opts.map(([code, name]) => (
-          <Button key={code} label={name} variant={lang === code ? 'primary' : 'secondary'} onPress={() => { setLang(code); nav.navigate('Invocation'); }} />
-        ))}
+    <View style={{ flex: 1, backgroundColor: c.canvas }}>
+      <Backdrop />
+      <View style={{ flex: 1, paddingHorizontal: gutter, paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.xl, justifyContent: 'space-between' }}>
+        <View>
+          <Text style={styles.brand}>SEEN</Text>
+          <Text style={styles.by}>BY CREOVA</Text>
+          <Text style={styles.langSub}>{t('native.lang.sub', lang)}</Text>
+        </View>
+        <View>
+          <Text style={styles.langTitle} accessibilityRole="header">{t('native.lang.title', lang)}</Text>
+          <View style={{ gap: space.md, marginTop: space.lg }}>
+            {opts.map(([code, name]) => (
+              <Button key={code} label={name} variant={lang === code ? 'primary' : 'secondary'} onPress={() => { setLang(code); nav.navigate('Invocation'); }} />
+            ))}
+          </View>
+        </View>
       </View>
     </View>
   );
@@ -167,7 +177,8 @@ export function Purpose() {
 }
 
 const styles = StyleSheet.create({
-  big: { color: c.text, fontFamily: font.display, fontSize: 34 },
+  langSub: { color: 'rgba(255,255,255,0.8)', fontSize: 16, lineHeight: 24, marginTop: space.lg, maxWidth: 320 },
+  langTitle: { color: c.text, fontSize: 13, letterSpacing: 1.6, textTransform: 'uppercase' },
   center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: space.xxl },
   brand: { color: c.text, fontSize: 44, letterSpacing: -1 },
   by: { color: 'rgba(255,255,255,0.7)', fontSize: 11, letterSpacing: 3.5, marginTop: 4 },
