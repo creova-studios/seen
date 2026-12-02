@@ -18,6 +18,7 @@ import { Reader } from './screens/Reader';
 import { Story } from './screens/Story';
 import { Account } from './screens/Account';
 import { Privacy } from './screens/Privacy';
+import { Notifications } from './screens/Notifications';
 import { Interests, Invocation, LanguageStep, Manifesto, Purpose } from './screens/Onboarding';
 import { GuestProvider, useGuest } from './guest';
 import { navRef } from './navRef';
@@ -93,6 +94,7 @@ function Root() {
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="Account" component={Account} options={{ presentation: 'modal' }} />
         <Stack.Screen name="Privacy" component={Privacy} options={{ presentation: 'modal' }} />
+        <Stack.Screen name="Notifications" component={Notifications} />
         <Stack.Screen name="Story" component={Story} />
         <Stack.Screen name="Creator" component={Creator} />
         <Stack.Screen name="Reader" component={Reader} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />

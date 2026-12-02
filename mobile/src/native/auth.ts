@@ -57,3 +57,11 @@ export async function findAccount(store: AccountStore, id: string): Promise<Me |
   const a = (await store.load()).find(x => x.id === id);
   return a ? me(a) : null;
 }
+
+/** Removes the account entirely; throws `invalid` when there is nothing to delete. */
+export async function deleteAccount(store: AccountStore, id: string): Promise<void> {
+  const all = await store.load();
+  const next = all.filter(a => a.id !== id);
+  if (next.length === all.length) throw new AuthError('invalid');
+  await store.save(next);
+}

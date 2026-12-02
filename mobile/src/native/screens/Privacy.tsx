@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api, ServiceError, type Note } from '@seen/services';
+import { api, ServiceError, type Note, type NotificationPrefs } from '@seen/services';
 import { getLocalizedText, t, usePublicStories } from '../data';
 import { ConfirmSheet } from '../Safety';
 import { useApp } from '../storage';
@@ -13,7 +13,7 @@ import { Button, Press } from '../ui';
 export function Privacy() {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { lang, user } = useApp();
+  const { lang, user, deleteAccount } = useApp();
   const stories = usePublicStories();
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [blocked, setBlocked] = useState<string[] | null>(null);
@@ -22,6 +22,8 @@ export function Privacy() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ kind: 'delete' | 'block'; note: Note } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [prefs, setPrefs] = useState<NotificationPrefs | null>(null);
 
   const load = useCallback(async () => {
     if (!user) {
@@ -47,6 +49,38 @@ export function Privacy() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    let live = true;
+    api.preferences.get().then(p => live && setPrefs(p)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const setPref = async (key: keyof NotificationPrefs, value: boolean) => {
+    if (!prefs) return;
+    const previous = prefs;
+    const next = { ...prefs, [key]: value };
+    setPrefs(next);
+    setActionError(null);
+    try {
+      await api.preferences.set(next);
+    } catch {
+      setPrefs(previous);
+      setActionError(t('account.notif.err', lang));
+    }
+  };
+
+  const doDelete = async () => {
+    setConfirmDelete(false);
+    setActionError(null);
+    try {
+      await deleteAccount();
+    } catch {
+      setActionError(t('account.delete.err', lang));
+    }
+  };
 
   const run = async (fn: () => Promise<void>, failKey: Parameters<typeof t>[0], ok?: string) => {
     setActionError(null);
@@ -91,6 +125,30 @@ export function Privacy() {
 
         <Text style={styles.h2}>{t('account.privacy.title', lang)}</Text>
         <Text style={styles.note}>{t('account.privacy.body', lang)}</Text>
+
+        <View style={styles.section}>
+          <Text style={styles.h2}>{t('account.notif.title', lang)}</Text>
+          <Text style={styles.note}>{t('account.notif.sub', lang)}</Text>
+          {(
+            [
+              ['newStories', 'account.notif.stories', 'account.notif.stories.d'],
+              ['fundingDeadlines', 'account.notif.funding', 'account.notif.funding.d'],
+              ['replies', 'account.notif.replies', 'account.notif.replies.d'],
+            ] as const
+          ).map(([key, labelKey, descKey]) => {
+            const on = prefs?.[key] ?? true;
+            return (
+              <Press key={key} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => void setPref(key, !on)} style={styles.prefRow}>
+                <View style={[styles.check, on && styles.checkOn]}>{on ? <Text style={{ color: '#000', fontSize: 12 }}>✓</Text> : null}</View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.prefLabel}>{t(labelKey, lang)}</Text>
+                  <Text style={styles.reasonDesc}>{t(descKey, lang)}</Text>
+                </View>
+              </Press>
+            );
+          })}
+          <Text style={styles.note}>{t('account.notif.note', lang)}</Text>
+        </View>
 
         {!user ? (
           <View style={styles.section}>
@@ -154,6 +212,13 @@ export function Privacy() {
                 ))
               )}
             </View>
+
+            <View style={styles.section}>
+              <Text style={styles.h2}>{t('account.data.title', lang)}</Text>
+              <View style={styles.card}>
+                <Button label={t('account.delete', lang)} variant="secondary" onPress={() => setConfirmDelete(true)} />
+              </View>
+            </View>
           </>
         )}
       </ScrollView>
@@ -176,6 +241,16 @@ export function Privacy() {
         destructive
         onConfirm={() => confirm && blockSender(confirm.note)}
       />
+      <ConfirmSheet
+        visible={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title={t('account.delete.title', lang)}
+        body={t('account.delete.body', lang)}
+        confirmLabel={t('account.delete.confirm', lang)}
+        cancelLabel={t('edit.cancel', lang)}
+        destructive
+        onConfirm={() => void doDelete()}
+      />
     </View>
   );
 }
@@ -196,6 +271,11 @@ const styles = StyleSheet.create({
   blockedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   action: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm },
   actionText: { color: c.text, fontSize: 14, textDecorationLine: 'underline' },
+  prefRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: 44, paddingHorizontal: gutter, paddingVertical: space.md, borderTopWidth: 1, borderTopColor: c.border },
+  prefLabel: { color: c.text, fontSize: 15, fontWeight: '600' },
+  check: { width: 24, height: 24, borderRadius: radius.sm, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  checkOn: { backgroundColor: '#fff', borderColor: '#fff' },
+  reasonDesc: { color: c.muted, fontSize: 13, marginTop: 2 },
   notice: { color: c.success, fontSize: 14, marginHorizontal: gutter, marginTop: space.md },
   error: { color: c.error, fontSize: 14, marginHorizontal: gutter, marginTop: space.xl },
 });

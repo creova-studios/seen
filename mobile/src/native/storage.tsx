@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import './polyfill';
 import { hydrateLocalStorage } from './polyfill';
 import { syncPublishedStoriesFromBackend, type Language } from './data';
-import { findAccount, signIn as signInLocal, signUp as signUpLocal, type Account, type AccountStore, type Me } from './auth';
+import { deleteAccount as deleteLocalAccount, findAccount, signIn as signInLocal, signUp as signUpLocal, type Account, type AccountStore, type Me } from './auth';
 
 function syncSharedAuthSession(me: Me | null, role: 'viewer' | 'creator' = 'creator') {
   try {
@@ -51,12 +51,47 @@ const accountStore: AccountStore = {
 };
 const sha = (text: string) => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text);
 
+/**
+ * Deletes the account and everything SEEN kept for it on this phone: the credential record, the shared
+ * auth session, reports and notes tied to the user id, their drafts and stories, and the per-device
+ * reading/follow state. Mirrors what the website's delete does on its own storage.
+ */
+function scrubDeletedAccount(userId: string) {
+  try {
+    localStorage.removeItem('seenos_auth_session');
+    const dbRaw = localStorage.getItem('seenos_users_db');
+    if (dbRaw) {
+      const db = JSON.parse(dbRaw) as Record<string, { id?: string }>;
+      localStorage.setItem('seenos_users_db', JSON.stringify(Object.fromEntries(Object.entries(db).filter(([k, u]) => k !== userId && u?.id !== userId))));
+    }
+    for (const key of [
+      'seenos_content_reports',
+      'seenos_notification_prefs',
+      'seenos_story_state',
+      'seenos_user_bookmarks',
+      'seenos_user_progress',
+      'seenos_user_stories',
+      'seenos_creator_drafts',
+      'seen.v1.notifications',
+      'seen.v1.following',
+      'seen.v1.savedCollections',
+      'seen.v1.applications',
+      'seen.v1.notes',
+      'seen.v1.blocked-senders',
+      `seen.v1.blocks.${userId}`,
+    ]) localStorage.removeItem(key);
+  } catch {
+    /* storage unavailable: the account record is still removed below */
+  }
+}
+
 interface AppState extends Persisted {
   ready: boolean;
   user: Me | null;
   signUp: (i: { name: string; email: string; password: string }) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => void;
+  deleteAccount: () => Promise<void>;
   enterGuest: () => void;
   setInterests: (topics: string[]) => void;
   markCreatorIntroSeen: (userId: string) => void;
@@ -128,6 +163,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setUser(null);
         syncSharedAuthSession(null);
         update(p => ({ ...p, userId: null, guest: true }));
+      },
+      deleteAccount: async () => {
+        const id = user?.id;
+        if (!id) return;
+        await deleteLocalAccount(accountStore, id);
+        scrubDeletedAccount(id);
+        setUser(null);
+        syncSharedAuthSession(null);
+        update(p => ({ ...DEFAULT, lang: p.lang, onboarded: true, guest: true, userId: null }));
       },
       enterGuest: () => update(p => ({ ...p, onboarded: true, guest: true })),
       setInterests: interests => update(p => ({ ...p, interests })),

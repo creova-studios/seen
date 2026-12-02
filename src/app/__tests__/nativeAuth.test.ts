@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AuthError, findAccount, passwordChecks, signIn, signUp, type Account, type AccountStore } from "../../../mobile/src/native/auth";
+import { AuthError, deleteAccount, findAccount, passwordChecks, signIn, signUp, type Account, type AccountStore } from "../../../mobile/src/native/auth";
 
 const memory = (): AccountStore & { rows: Account[] } => {
   const s = { rows: [] as Account[], load: async () => s.rows, save: async (a: Account[]) => void (s.rows = a) };
@@ -43,5 +43,15 @@ describe("native accounts", () => {
     await signUp(store, hash, good, id);
     expect(await code(signIn(store, hash, "maya@example.com", "Wrong-pass1"))).toBe("wrong");
     expect(await code(signIn(store, hash, "nobody@example.com", "Password123"))).toBe("wrong");
+  });
+
+  it("deletes an account and refuses to delete it twice", async () => {
+    const store = memory();
+    const me = await signUp(store, hash, good, id);
+    await deleteAccount(store, me.id);
+    expect(store.rows).toHaveLength(0);
+    expect(await findAccount(store, me.id)).toBeNull();
+    expect(await code(deleteAccount(store, me.id))).toBe("invalid");
+    expect(await code(signIn(store, hash, "maya@example.com", "Password123"))).toBe("wrong");
   });
 });
