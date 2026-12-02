@@ -12,13 +12,15 @@ import type { StringKey } from '@seen/i18n/strings';
  * Limited guest mode, natively: browse and read chapter 1; saving, following, the Library, Create and later
  * chapters ask for an account in one sheet, then finish what the person tapped.
  */
-export type GuestReason = 'save' | 'follow' | 'library' | 'create' | 'continue';
+export type GuestReason = 'save' | 'follow' | 'library' | 'create' | 'continue' | 'note' | 'report';
 const COPY: Record<GuestReason, { title: StringKey; body: StringKey }> = {
   save: { title: 'guest.save.title', body: 'guest.save.body' },
   follow: { title: 'guest.follow.title', body: 'guest.follow.body' },
   library: { title: 'guest.library.title', body: 'guest.library.body' },
   create: { title: 'guest.create.title', body: 'guest.create.body' },
   continue: { title: 'guest.continue.title', body: 'guest.continue.body' },
+  note: { title: 'guest.note.title', body: 'guest.note.body' },
+  report: { title: 'guest.report.title', body: 'guest.report.body' },
 };
 
 interface GuestApi {

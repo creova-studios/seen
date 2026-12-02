@@ -1,10 +1,12 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getChaptersForStory, getCreators, getLocalizedText, getStoryWorldById, t } from '../data';
 import { useApp } from '../storage';
 import { useGuest } from '../guest';
+import { NoteSheet, ReportSheet } from '../Safety';
 import { c, font, gutter, radius, space } from '../theme';
 import { Button, Cover, Eyebrow, Press } from '../ui';
 
@@ -17,6 +19,7 @@ export function Story() {
   const insets = useSafeAreaInsets();
   const { requireAccount } = useGuest();
   const { height } = useWindowDimensions();
+  const [sheet, setSheet] = useState<'note' | 'report' | null>(null);
   const story = getStoryWorldById(id);
   if (!story) return <View style={styles.missing}><Text style={{ color: c.text }}>{t('unavail.title', lang)}</Text></View>;
   const chapters = getChaptersForStory(id);
@@ -26,6 +29,7 @@ export function Story() {
   const shownLang = story.languagesAvailable.includes('en') ? 'en' : story.languagesAvailable[0];
 
   return (
+    <>
     <ScrollView style={{ flex: 1, backgroundColor: c.canvas }} contentContainerStyle={{ paddingBottom: space.xxl }}>
       <View style={{ height: Math.min(460, height * 0.5) }}>
         <Cover uri={story.coverImage} style={StyleSheet.absoluteFill} />
@@ -48,6 +52,14 @@ export function Story() {
         {missing && <Text style={styles.notice} accessibilityRole="alert">{t('story.fallback', lang, { shown: NAMES[shownLang], wanted: NAMES[lang] })}</Text>}
         <Text style={styles.desc}>{getLocalizedText(story.description, lang)}</Text>
         {story.contentWarnings?.length ? <Text style={styles.small}>{t('native.contentNotes', lang, { list: story.contentWarnings.join(', ') })}</Text> : null}
+        <View style={styles.safetyRow}>
+          <Press accessibilityRole="button" onPress={() => requireAccount({ reason: 'note', subject: getLocalizedText(story.title, lang) }, () => setSheet('note'))} style={styles.safetyAction}>
+            <Text style={styles.safetyText}>{t('note.title', lang)}</Text>
+          </Press>
+          <Press accessibilityRole="button" onPress={() => requireAccount({ reason: 'report', subject: getLocalizedText(story.title, lang) }, () => setSheet('report'))} style={styles.safetyAction}>
+            <Text style={styles.safetyText}>{t('report.open.story', lang)}</Text>
+          </Press>
+        </View>
         <Button label={last[id] ? t('native.continue', lang) : t('story.start', lang)} icon="▶" onPress={() => nav.navigate('Reader', { id, index: start })} style={{ marginTop: space.xl }} />
         <Text style={styles.h2}>{t('native.chapters', lang)}</Text>
         {chapters.map((ch, i) => (
@@ -61,6 +73,9 @@ export function Story() {
         ))}
       </View>
     </ScrollView>
+    <NoteSheet visible={sheet === 'note'} onClose={() => setSheet(null)} storyId={id} storyTitle={getLocalizedText(story.title, lang)} />
+    <ReportSheet visible={sheet === 'report'} onClose={() => setSheet(null)} targetType="story" targetId={id} targetTitle={getLocalizedText(story.title, lang)} />
+    </>
   );
 }
 
@@ -79,6 +94,9 @@ const styles = StyleSheet.create({
   small: { color: c.muted, fontSize: 12, marginTop: space.sm },
   notice: { color: c.text, fontSize: 13, marginTop: space.sm },
   desc: { color: c.secondary, fontSize: 16, lineHeight: 24, marginTop: space.lg },
+  safetyRow: { flexDirection: 'row', gap: space.lg, marginTop: space.lg },
+  safetyAction: { minHeight: 44, justifyContent: 'center' },
+  safetyText: { color: c.secondary, fontSize: 14, textDecorationLine: 'underline' },
   h2: { color: c.text, fontSize: 17, fontWeight: '600', marginTop: space.xl, marginBottom: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 56, borderTopWidth: 1, borderTopColor: c.border, paddingVertical: space.md },
   rowNum: { color: c.muted, width: 24, fontSize: 15 },

@@ -1,10 +1,12 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { creatorCover, getCreator, getLocalizedText, getStoryWorldById, initialsOf, t } from '../data';
 import { useApp } from '../storage';
 import { useGuest } from '../guest';
+import { ReportSheet } from '../Safety';
 import { c, font, gutter, radius, space } from '../theme';
 import { Button, Cover, Eyebrow, Press } from '../ui';
 import { Avatar } from './CreatorCard';
@@ -17,6 +19,7 @@ export function Creator() {
   const { lang, isFollowing, toggleFollow } = useApp();
   const insets = useSafeAreaInsets();
   const { requireAccount } = useGuest();
+  const [reportOpen, setReportOpen] = useState(false);
   const creator = getCreator(id);
   if (!creator) return <View style={{ flex: 1, backgroundColor: c.canvas }} />;
   const following = isFollowing(id);
@@ -25,6 +28,7 @@ export function Creator() {
   const share = () => Share.share({ message: `${creator.name} on SEEN` }).catch(() => {});
 
   return (
+    <>
     <ScrollView style={{ flex: 1, backgroundColor: c.canvas }} contentContainerStyle={{ paddingBottom: space.xxl }}>
       <View style={{ height: 190 + insets.top }}>
         <Cover uri={creatorCover(creator)} style={StyleSheet.absoluteFill} />
@@ -98,8 +102,13 @@ export function Creator() {
         <View style={styles.themes}>
           {creator.themes.map(th => <Text key={th} style={styles.theme}>{th.toUpperCase()}</Text>)}
         </View>
+        <Press accessibilityRole="button" onPress={() => requireAccount({ reason: 'report', subject: creator.name }, () => setReportOpen(true))} style={styles.report}>
+          <Text style={styles.reportText}>{t('report.open.profile', lang)}</Text>
+        </Press>
       </View>
     </ScrollView>
+    <ReportSheet visible={reportOpen} onClose={() => setReportOpen(false)} targetType="creator" targetId={id} targetTitle={creator.name} />
+    </>
   );
 }
 
@@ -127,4 +136,6 @@ const styles = StyleSheet.create({
   rowSub: { color: c.muted, fontSize: 11, marginTop: 4 },
   themes: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   theme: { color: c.accent, fontSize: 11, letterSpacing: 1.2, borderWidth: 1, borderColor: 'rgba(192,132,252,0.3)', backgroundColor: 'rgba(192,132,252,0.1)', borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, overflow: 'hidden' },
+  report: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', marginTop: space.xl },
+  reportText: { color: c.secondary, fontSize: 14, textDecorationLine: 'underline' },
 });

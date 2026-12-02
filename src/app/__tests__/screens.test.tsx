@@ -12,7 +12,6 @@ import { CreatorsPanel } from "../screens/CreatorsPanel";
 import { CreatorProfileScreen } from "../screens/CreatorProfileScreen";
 import { SectionHeader } from "../components/SectionHeader";
 import { setSimulation, writeStore } from "../services/runtime";
-import { seedNotifications } from "../services/demo/catalog";
 
 function nav(overrides: Partial<AppNav> = {}): AppNav {
   return { go: vi.fn(), back: vi.fn(), openStory: vi.fn(), openSearch: vi.fn(), openNotifications: vi.fn(), openProfile: vi.fn(), unreadCount: 0, ...overrides };
@@ -135,8 +134,25 @@ describe("OpportunityDetailScreen", () => {
 
 describe("NotificationsScreen", () => {
   it("marks all as read and routes a funding notification to the opportunity", async () => {
-    // Seed from a fixed date so the funding alert exists regardless of today's date.
-    writeStore("notifications", seedNotifications(new Date("2026-10-05T12:00:00Z")));
+    writeStore("notifications", [
+      {
+        id: "n-funding-test",
+        type: "funding",
+        title: "Upcoming funding deadline",
+        body: "Test funding deadline.",
+        createdAt: "2026-10-05T12:00:00.000Z",
+        read: false,
+        target: { screen: "opportunity", id: "cca-creating-knowing-sharing" },
+      },
+      {
+        id: "n-story-test",
+        type: "story",
+        title: "New story",
+        body: "A new story is available.",
+        createdAt: "2026-10-05T11:00:00.000Z",
+        read: false,
+      },
+    ]);
     const n = nav();
     wrap(<NotificationsScreen />, n);
     const items = await screen.findAllByTestId("notification-item");

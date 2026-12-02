@@ -59,6 +59,7 @@ export function Profile() {
           <View style={{ marginHorizontal: gutter, marginTop: space.lg, alignSelf: 'flex-start' }}><Button label={t('guest.cta.create', lang)} onPress={() => nav.navigate('Account', { mode: 'signup' })} /></View>
         </>
       )}
+      <View style={{ marginHorizontal: gutter, marginTop: space.lg, alignSelf: 'flex-start' }}><Button label={t('account.title', lang)} variant="secondary" onPress={() => nav.navigate('Privacy')} /></View>
       <Text style={styles.note}>{t('native.acct.local', lang)}</Text>
       <Text style={styles.h2}>Sound</Text>
       <Text style={styles.note}>If you hear nothing in the reader, run this and send me what it says.</Text>
