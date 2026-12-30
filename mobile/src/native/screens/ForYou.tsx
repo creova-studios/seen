@@ -3,8 +3,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getChaptersForStory, getLocalizedText, syncPublishedStoriesFromBackend, usePublicStories, storiesForInterests, t, type StoryWorld } from '../data';
+import { getChaptersForStory, getCreators, getLocalizedText, storiesPublishedThisWeek, syncPublishedStoriesFromBackend, usePublicStories, storiesForInterests, t, type StoryWorld } from '../data';
 import { GuestBanner } from '../GuestBanner';
+import { CreatorCard } from './CreatorCard';
 import { InterestChips } from '../InterestChips';
 import { useGuest } from '../guest';
 import { useApp } from '../storage';
@@ -13,7 +14,7 @@ import { Button, Cover, Eyebrow, Press } from '../ui';
 
 export function ForYou() {
   const nav = useNavigation<any>();
-  const { lang, interests, setInterests, chapter, purposes, user, creatorIntroSeen, hiddenStories, toggleHiddenStory } = useApp();
+  const { lang, interests, setInterests, chapter, purposes, user, creatorIntroSeen, hiddenStories, toggleHiddenStory, isFollowing } = useApp();
   const { requireAccount } = useGuest();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -39,12 +40,14 @@ export function ForYou() {
   const openContinue = (s: StoryWorld) =>
     requireAccount({ reason: 'continue', subject: getLocalizedText(s.title, lang) }, () => nav.navigate('Reader', { id: s.id, index: Math.min(chapter[s.id] ?? 0, Math.max(0, getChaptersForStory(s.id).length - 1)) }));
   const rails: { title: string; items: StoryWorld[] }[] = [
+    { title: t('native.rail.thisWeek', lang), items: storiesPublishedThisWeek(stories) },
     { title: t('native.rail.featured', lang), items: stories.filter(s => s.featured && s.id !== hero?.id) },
     { title: t('native.rail.new', lang), items: stories.filter(s => s.new) },
     { title: t('native.rail.trending', lang), items: stories.filter(s => s.trending) },
   ]
     .map(r => ({ ...r, items: r.items.filter(s => !isHidden(s.id)) }))
     .filter(r => r.items.length > 0);
+  const creatorsToFollow = getCreators().filter(cr => !isFollowing(cr.id)).slice(0, 10);
   const wantsToCreate = purposes.includes('share') || purposes.includes('audience');
 
   return (
@@ -122,6 +125,23 @@ export function ForYou() {
           />
         </View>
       ))}
+      {creatorsToFollow.length > 0 && (
+        <View style={{ marginBottom: space.xl }}>
+          <Text style={styles.h2}>{t('native.rail.creators', lang)}</Text>
+          <FlatList
+            horizontal
+            data={creatorsToFollow}
+            keyExtractor={cr => cr.id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: gutter, gap: space.md }}
+            renderItem={({ item }) => (
+              <View style={{ width: 170 }}>
+                <CreatorCard creator={item} following={isFollowing(item.id)} lang={lang} onPress={() => nav.navigate('Creator', { id: item.id })} />
+              </View>
+            )}
+          />
+        </View>
+      )}
     </ScrollView>
   );
 }

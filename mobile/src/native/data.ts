@@ -125,6 +125,16 @@ export async function syncPublishedStoriesFromBackend(): Promise<number> {
   }
 }
 
+/** Stories published in the last 7 days. Only backend-published stories carry an ISO `publishedAt`. */
+export const storiesPublishedThisWeek = (stories: StoryWorld[], now = new Date()) => {
+  const cutoff = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+  return stories.filter(s => {
+    const at = (s as StoryWorld & { publishedAt?: string }).publishedAt;
+    const ts = at ? Date.parse(at) : NaN;
+    return Number.isFinite(ts) && ts >= cutoff;
+  });
+};
+
 export { FUNDING_LISTINGS } from '@seen/services/data/fundingListings';
 export { formatAmount, formatStatus, isApplyable, opportunityStatus } from '@seen/services/funding';
 export type { FundingOpportunity } from '@seen/services/contracts';

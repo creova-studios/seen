@@ -48,7 +48,8 @@ what each competitor does well to what SEEN should learn — and deliberately do
    (listenSeconds, readDays); needs aggregation + a creator-facing surface.
 2. ~~**Recommendation feedback**~~ — shipped: "not interested" button on For You cards,
    persisted per-device, unhide via the story page.
-3. **Discovery depth** — trending rail exists; add "new this week" and creator spotlights.
+3. ~~**Discovery depth**~~ — shipped: "New this week" rail (backend-published stories with
+   `publishedAt` ≤ 7 days; hides when empty) and a "Creators to follow" rail on For You.
 4. ~~**Chapter-jump / resume UX**~~ — shipped: the "CHAPTER X OF Y" eyebrow in Reader opens
    a chapter picker; long stories no longer require sequential paging.
 5. **Media richness** — catalogue is text+narration; image galleries per chapter would
