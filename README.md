@@ -7,7 +7,7 @@ Multilingual (`EN` / `FR` / `ES`) community story worlds — immersive cultural 
 
 | Surface | URL / Location | Role |
 | --- | --- | --- |
-| **Website** | [https://seen.verse.one](https://seen.verse.one) ([`site/`](site/)) | Public customer-facing website (`EN` / `FR` / `ES`, zero third-party trackers) |
+| **Website** | [https://seen.creova.one](https://seen.creova.one) ([`site/`](site/)) | Public customer-facing website (`EN` / `FR` / `ES`, zero third-party trackers) |
 | **App Testing (Vercel)** | [https://seen-sigma-eight.vercel.app](https://seen-sigma-eight.vercel.app) ([`vercel.json`](vercel.json)) | Hosted on Vercel for testing the installable app export and web Creator Studio |
 | **Mobile App (iOS & Android)** | [`mobile/`](mobile/) (`com.creova.seen`) | Native Expo SDK 58 / React Native application for Expo Go, TestFlight, and Google Play |
 | **Design System** | Figma `seen.io` (`8WMBpUhanDkUjodZYolyDT`) | Tokens ([`src/styles/seen-tokens.css`](src/styles/seen-tokens.css)) & primitives ([`src/app/components/seen/`](src/app/components/seen/)) |
@@ -19,7 +19,7 @@ Multilingual (`EN` / `FR` / `ES`) community story worlds — immersive cultural 
 ```mermaid
 flowchart LR
     subgraph Surfaces["Client Surfaces (EN / FR / ES)"]
-        Site["Static Public Website (site/)\nseen.verse.one · Zero Trackers"]
+        Site["Static Public Website (site/)\nseen.creova.one · Zero Trackers"]
         Web["React 18 + Vite Web Studio (src/)\nCreator Intake · Reader · Editorial Review"]
         Mobile["Expo / React Native App (mobile/)\niOS · Android · Installable Web Export"]
     end
@@ -54,7 +54,7 @@ flowchart LR
 | **Artist Invitation, Story Intake, Rights Grants & Editorial Review** | `supabase/migrations/0006_artist_intake_and_moderation.sql`, `src/app/data/storyService.ts` | **Implemented & Verified** |
 | **PostgreSQL 16 Schema, Adversarial RLS & Account Deletion** | `supabase/migrations/0001..0006`, `supabase/tests/rls.test.sql` | **Implemented & Verified** |
 | **Native Mobile App (iOS / Android / Web Export)** | `mobile/` | **Implemented & Verified** |
-| **Public Website (`seen.verse.one`)** | `site/` | **Implemented & Verified** |
+| **Public Website (`seen.creova.one`)** | `site/` | **Implemented & Verified** |
 | **Local Browser Demo Store (`?simulate=offline\|error\|slow`)** | `src/app/services/demo/` | **Deterministic Simulator / Offline Fallback** |
 | **GCP Cloud Storage / CDN Media Offload (`northamerica-northeast1`)** | [`docs/adr/ADR-003-cloud-architecture-supabase-gcp.md`](docs/adr/ADR-003-cloud-architecture-supabase-gcp.md) | **Planned / Roadmap (Option C Hybrid)** |
 
@@ -72,7 +72,7 @@ Architectural decisions are recorded in [`docs/adr/`](docs/adr/):
 2. **Dual-Adapter Service Boundary (`Demo` + `Supabase`):**
    - All UI surfaces talk to typed service contracts (`src/app/services/`). When `VITE_SUPABASE_URL` is unconfigured, the app runs against a deterministic local adapter with seeded accounts and `?simulate=offline|error|slow` fault injection, enabling zero-flake Playwright E2E and WCAG 2.2 AA accessibility verification in CI.
 3. **Zero-Tracker Static Public Site (`site/`):**
-   - The marketing and artist-information surface (`seen.verse.one`) builds from zero external dependencies (`site/build.mjs`) and is verified by 28 `node:test` assertions enforcing translation parity (`EN`/`FR`/`ES`), valid landmarks, and zero third-party network requests.
+   - The marketing and artist-information surface (`seen.creova.one`) builds from zero external dependencies (`site/build.mjs`) and is verified by 28 `node:test` assertions enforcing translation parity (`EN`/`FR`/`ES`), valid landmarks, and zero third-party network requests.
 
 ---
 
@@ -82,7 +82,7 @@ Architectural decisions are recorded in [`docs/adr/`](docs/adr/):
 .
 ├── src/                  # Shared story catalogue, i18n (EN/FR/ES), service contracts, and web app
 ├── mobile/               # Native iOS & Android app (Expo SDK 58 / React Native) + web export
-├── site/                 # Customer-facing static website for seen.verse.one (zero dependencies)
+├── site/                 # Customer-facing static website for seen.creova.one (zero dependencies)
 ├── api/                  # Vercel serverless endpoints (share preview cards)
 ├── supabase/             # Database migrations (0001..0006) and PostgreSQL 16 RLS test suite
 ├── e2e/ & e2e-native/    # Playwright end-to-end journeys, responsive audits, and axe WCAG 2.2 AA scans
@@ -125,11 +125,11 @@ node scripts/pwa-postbuild.mjs mobile/dist
 npx playwright test -c playwright.native.config.ts
 ```
 
-### 3. Public Website (`site/` → `seen.verse.one`)
+### 3. Public Website (`site/` → `seen.creova.one`)
 
 ```bash
 cd site
-npm run build        # Generates static EN/FR/ES pages, sitemap.xml, and CNAME (seen.verse.one) in site/dist/
+npm run build        # Generates static EN/FR/ES pages, sitemap.xml, and CNAME (seen.creova.one) in site/dist/
 npm run check        # Runs 28 node:test checks (translation parity, links, a11y, zero third-party requests)
 ```
 

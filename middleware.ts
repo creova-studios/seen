@@ -26,7 +26,7 @@ export default async function middleware(request: Request): Promise<Response> {
     return new Response(null, { status: 302, headers: { ...common, location: decision.location, "set-cookie": decision.cookie } });
   }
   const email = process.env.INVITE_EMAIL || "support@creova.one";
-  const site = process.env.INVITE_SITE_URL || "https://seen.verse.one";
+  const site = process.env.INVITE_SITE_URL || "https://seen.creova.one";
   return new Response(gatePageHtml(decision.lang, decision.reason, email, site), {
     status: 403,
     headers: { ...common, "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex, nofollow" },

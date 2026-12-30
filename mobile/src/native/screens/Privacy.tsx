@@ -230,10 +230,10 @@ export function Privacy() {
         <View style={styles.section}>
           <Text style={styles.h2}>{t('account.legal.title', lang)}</Text>
           <View style={styles.card}>
-            <Press accessibilityRole="link" onPress={() => void Linking.openURL('https://seen.verse.one/app-privacy/')} style={styles.action}>
+            <Press accessibilityRole="link" onPress={() => void Linking.openURL('https://seen.creova.one/app-privacy/')} style={styles.action}>
               <Text style={styles.actionText}>{t('account.legal.privacy', lang)}</Text>
             </Press>
-            <Press accessibilityRole="link" onPress={() => void Linking.openURL('https://seen.verse.one/app-terms/')} style={styles.action}>
+            <Press accessibilityRole="link" onPress={() => void Linking.openURL('https://seen.creova.one/app-terms/')} style={styles.action}>
               <Text style={styles.actionText}>{t('account.legal.terms', lang)}</Text>
             </Press>
           </View>

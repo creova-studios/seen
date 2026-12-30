@@ -1,6 +1,6 @@
 # SEEN website (`site/`)
 
-The customer-facing website for SEEN: what it is, who it is for, beta status, and a clear way into the app. It is a separate deployment from the app in the repo root, at `seen.verse.one` (`https://seen.verse.one`), and it links back to creova.one. The app itself is hosted via Vercel (`https://seen-sigma-eight.vercel.app`) for testing. The only link between the sites is navigation; they share no auth, cookies or analytics.
+The customer-facing website for SEEN: what it is, who it is for, beta status, and a clear way into the app. It is a separate deployment from the app in the repo root, live at `seen.creova.one` (`https://seen.creova.one`), and it links back to creova.one. The app itself is the mobile app; the Vercel deployment (`https://seen-sigma-eight.vercel.app`) was for customer testing. The only link between the sites is navigation; they share no auth, cookies or analytics.
 
 Static, no dependencies (one same-origin script for the interactive toy). Nine pages: home, terms and privacy in EN (`/`, `/terms/`, `/privacy/`), FR (`/fr/...`) and ES (`/es/...`). Page copy is in `src/content.mjs`; terms and privacy are in `src/legal.mjs`. FR and ES are drafts until a native speaker reviews them, and **the terms and privacy text must be reviewed by a lawyer before the domain goes live**. Links are relative, so the output works on any host or sub-path.
 
@@ -16,26 +16,24 @@ Node 18 or newer. Nothing to install.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SITE_URL` | `https://seen.verse.one` | The website's public URL: drives canonical, hreflang, `sitemap.xml` and the `CNAME` file. Set it to an empty string for a local preview without them |
+| `SITE_URL` | `https://seen.creova.one` | The website's public URL: drives canonical, hreflang, `sitemap.xml` and the `CNAME` file. Set it to an empty string for a local preview without them |
 | `APP_URL` | `https://seen-sigma-eight.vercel.app` | Where "Try the demo app" goes (Vercel app testing deployment) |
 | `CREOVA_URL` | `https://creova.one` | Where the links back to CREOVA go |
 | `DEMO_ACCESS` | `invite` | `invite`: every call to action asks for an invitation (a `mailto:` link) and the demo URL is not on the page. `open`: calls to action go straight to `APP_URL`. Keep `invite` while the demo is invite-only |
 | `INVITE_EMAIL` | `support@creova.one` | Where invite requests go; this mailbox is already published on creova.one. The site collects nothing itself |
 | `PHOTOS` | `on` | `off` builds without the three photographs (inked panels and the mascot instead). Use it until release forms are confirmed: see `docs/product/PHOTO_RELEASES.md` |
 
-## Hosting: GitHub Pages at seen.verse.one, DNS on Cloudflare
+## Hosting: GitHub Pages at seen.creova.one, DNS on Cloudflare
 
-Same pattern as www.creova.one (GitHub Pages, DNS in Cloudflare). The SEEN source repo is private, and GitHub Pages on a private repo needs a paid plan, so the built site is published to a small **public** repo that holds only the generated files (no source, no secrets). The app keeps its own testing deployment on Vercel (`https://seen-sigma-eight.vercel.app`).
+Same pattern as www.creova.one (GitHub Pages, DNS in Cloudflare). The SEEN source repo is private, and GitHub Pages on a private repo needs a paid plan, so the built site is published to the small **public** repo `creova-gif/seen-site`, which holds only the generated files (no source, no secrets). The public repo's Pages custom domain is `seen.creova.one` and DNS on Cloudflare already resolves it.
 
-One-time setup (owner actions; not done yet):
+To publish an update:
 
-1. Create an empty public repo, for example `creova-gif/seen-site`.
-2. Publish: `cd site && npm run check && npm run publish -- https://github.com/creova-gif/seen-site.git` (builds, copies `dist/` into the repo, commits, pushes; never force-pushes).
-3. In that repo: Settings, Pages, deploy from branch `main`, folder `/`. Set the custom domain to `seen.verse.one` and tick Enforce HTTPS once it is available.
-4. In Cloudflare DNS for `verse.one`: add `CNAME` `seen` pointing to `creova-gif.github.io`, **DNS only (grey cloud)** until GitHub has issued the certificate.
-5. Security: verify `verse.one` under the GitHub account's Pages settings (domain verification), so nobody else can claim `seen.verse.one` if the record is ever left dangling.
+```bash
+cd site && npm run check && bash publish.sh https://github.com/creova-gif/seen-site.git
+```
 
-To update the site later, run step 2 again. A workflow in the private repo can automate this with a deploy key; it is not set up.
+`publish.sh` builds `dist/`, copies it into a clone of the public repo, commits and pushes to `main` (never force-pushes). GitHub Pages then serves the new build at `seen.creova.one`.
 
 **If the DNS record is proxied (orange cloud), Cloudflare rewrites the pages on the way out.** It turns `mailto:` links into `/cdn-cgi/l/email-protection#…` (the page carries `<!--email_off-->` markers to stop that) and, when Web Analytics automatic setup is on, injects `static.cloudflareinsights.com/beacon.min.js`. The page's CSP (`script-src 'self'`) stops that beacon from running, but it is still in the HTML and it contradicts "no analytics". In Cloudflare, for this hostname: turn off **Web Analytics** automatic injection (Analytics & Logs, Web Analytics, remove the `seen` site/rule) and **Email Address Obfuscation** (Scrape Shield), or set the `seen` record to **DNS only (grey cloud)**, which also lets GitHub issue its own certificate.
 

@@ -1,5 +1,5 @@
 // Builds the SEEN website into site/dist. No dependencies.
-//   SITE_URL    defaults to https://seen.verse.one. Set it to an empty string to build without canonical, hreflang,
+//   SITE_URL    defaults to https://seen.creova.one. Set it to an empty string to build without canonical, hreflang,
 //               sitemap or CNAME (for example for a local preview).
 //   APP_URL     where "Try the demo app" points. Defaults to the current Vercel testing deployment.
 //   CREOVA_URL  where the links back to CREOVA point.
@@ -14,7 +14,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
 
 export const config = {
-  siteUrl: process.env.SITE_URL ?? "https://seen.verse.one",
+  siteUrl: process.env.SITE_URL ?? "https://seen.creova.one",
   appUrl: process.env.APP_URL || "https://seen-sigma-eight.vercel.app",
   creovaUrl: process.env.CREOVA_URL || "https://creova.one",
   // "invite" (default): calls to action ask for an invitation; "open": they go straight to appUrl
