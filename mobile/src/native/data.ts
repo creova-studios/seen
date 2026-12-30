@@ -26,9 +26,13 @@ export const sentencesOf = (text: string) => text.split(/(?<=[.!?…])\s+/).filt
 
 export type { Creator };
 export { availableInterests, storiesForInterests };
-let creators: Creator[] | null = null;
-/** The creators, built from the catalogue exactly as the website builds them. */
-export const getCreators = () => (creators ??= buildCreators());
+let creators: { version: number; list: Creator[] } | null = null;
+/** The creators, built from the catalogue exactly as the website builds them. Rebuilt when the catalogue changes. */
+export const getCreators = () => {
+  const version = catalogVersion();
+  if (!creators || creators.version !== version) creators = { version, list: buildCreators() };
+  return creators.list;
+};
 export const getCreator = (id: string) => getCreators().find(c => c.id === id);
 /** A creator's banner: the cover of their first catalogue story. */
 export const creatorCover = (cr: Creator) => cr.storyIds.map(id => getStoryWorldById(id)?.coverImage).find(Boolean);

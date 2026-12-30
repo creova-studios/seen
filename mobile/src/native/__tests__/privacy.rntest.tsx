@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Privacy } from '../screens/Privacy';
+import { PlayerProvider } from '../player';
 import { AppStateProvider } from '../storage';
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
@@ -13,11 +14,13 @@ const mount = async () =>
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <AppStateProvider>
+        <PlayerProvider>
         <NavigationContainer>
           <Stack.Navigator>
             <Stack.Screen name="Privacy" component={Privacy} />
           </Stack.Navigator>
         </NavigationContainer>
+        </PlayerProvider>
       </AppStateProvider>
     </SafeAreaProvider>,
   );

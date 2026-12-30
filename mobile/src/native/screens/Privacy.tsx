@@ -7,6 +7,7 @@ import { getLocalizedText, t, usePublicStories } from '../data';
 import { refreshDeadlineAlerts } from '../deadlineAlerts';
 import { ConfirmSheet } from '../Safety';
 import { useApp } from '../storage';
+import { usePlayer } from '../player';
 import { c, font, gutter, radius, space } from '../theme';
 import { Button, Press } from '../ui';
 
@@ -15,6 +16,7 @@ export function Privacy() {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { lang, user, deleteAccount } = useApp();
+  const player = usePlayer();
   const stories = usePublicStories();
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [blocked, setBlocked] = useState<string[] | null>(null);
@@ -77,6 +79,7 @@ export function Privacy() {
   const doDelete = async () => {
     setConfirmDelete(false);
     setActionError(null);
+    player.stop();
     try {
       await deleteAccount();
     } catch {

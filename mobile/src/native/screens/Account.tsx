@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthError, passwordChecks } from '../auth';
-import { remoteAuthEnabled } from '../remoteAuth';
+import { remoteAuthEnabled, remoteResetPassword } from '../remoteAuth';
 import { t } from '../data';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
@@ -20,6 +20,7 @@ export function Account() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const checks = passwordChecks(password);
   const valid = mode === 'signup' ? !!name.trim() && !!email.trim() && checks.ok : !!email.trim() && !!password;
@@ -46,6 +47,23 @@ export function Account() {
     }
   };
 
+  const forgot = async () => {
+    setError(null);
+    setResetSent(false);
+    if (!remoteAuthEnabled()) return setError(t('native.acct.forgotLocal', lang));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError(t('native.acct.checkEmail', lang));
+    setBusy(true);
+    try {
+      await remoteResetPassword(email);
+      setResetSent(true);
+    } catch (e) {
+      const code = e instanceof AuthError ? e.code : 'error';
+      setError(t(code === 'offline' ? 'auth.offline' : 'native.acct.err', lang));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: gutter, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xxl }}>
@@ -62,7 +80,13 @@ export function Account() {
           <Text style={[styles.rules, checks.ok && { color: c.success }]}>{t('native.acct.rules', lang)}</Text>
         )}
         {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
+        {resetSent ? <Text style={styles.notice} accessibilityRole="alert">{t('native.acct.forgotSent', lang)}</Text> : null}
         <Button label={busy ? '…' : mode === 'signup' ? t('native.acct.submitCreate', lang) : t('native.acct.submitSignin', lang)} onPress={() => valid && !busy && submit()} style={[{ marginTop: space.xl }, !valid && { opacity: 0.4 }]} />
+        {mode === 'signin' && (
+          <Press accessibilityRole="button" onPress={() => void forgot()} style={styles.switch}>
+            <Text style={styles.switchText}>{t('native.acct.forgot', lang)}</Text>
+          </Press>
+        )}
         <Press accessibilityRole="button" onPress={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }} style={styles.switch}>
           <Text style={styles.switchText}>{mode === 'signup' ? t('native.acct.toSignin', lang) : t('native.acct.toCreate', lang)}</Text>
         </Press>
@@ -88,6 +112,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 52, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, paddingHorizontal: space.lg, fontSize: 16 },
   rules: { color: c.muted, fontSize: 12, marginTop: space.sm },
   error: { color: c.error, fontSize: 14, marginTop: space.md },
+  notice: { color: c.success, fontSize: 14, marginTop: space.md, lineHeight: 20 },
   switch: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: space.md },
   switchText: { color: c.text, fontSize: 14, textDecorationLine: 'underline' },
   local: { color: c.muted, fontSize: 12, textAlign: 'center', marginTop: space.lg },

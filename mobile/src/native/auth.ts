@@ -36,7 +36,7 @@ const salted = (email: string, pw: string) => `seen:${norm(email)}:${pw}`;
 
 export async function signUp(store: AccountStore, hash: Hasher, input: { name: string; email: string; password: string }, newId: () => string): Promise<Me> {
   const email = norm(input.email);
-  if (!input.name.trim() || !/^\S+@\S+\.\S+$/.test(email)) throw new AuthError('invalid');
+  if (!input.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AuthError('invalid');
   if (!passwordChecks(input.password).ok) throw new AuthError('weak');
   const all = await store.load();
   if (all.some(a => a.email === email)) throw new AuthError('exists');

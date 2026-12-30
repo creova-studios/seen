@@ -226,6 +226,8 @@ function Bar({ progress, onSeek, label }: { progress: number; onSeek: (f: number
       accessibilityRole="adjustable"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={e => onSeek(Math.min(1, Math.max(0, progress + (e.nativeEvent.actionName === 'increment' ? 0.05 : -0.05))))}
       onPress={e => onSeek(e.nativeEvent.locationX / w)}
       onLayout={e => setW(e.nativeEvent.layout.width)}
       style={{ height: 24, justifyContent: 'center' }}

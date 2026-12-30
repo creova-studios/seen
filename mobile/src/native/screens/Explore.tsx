@@ -33,7 +33,12 @@ export function Explore() {
       setRefreshing(false);
     }
   };
-  const shown = all.filter(s => (!topic || s.culturalThemes.includes(topic)) && (!q.trim() || JSON.stringify(s.title).toLowerCase().includes(q.trim().toLowerCase())));
+  const ql = q.trim().toLowerCase();
+  const shown = all.filter(s => {
+    if (topic && !s.culturalThemes.includes(topic)) return false;
+    if (!ql) return true;
+    return JSON.stringify([s.title, s.creator, s.description, s.culturalThemes]).toLowerCase().includes(ql);
+  });
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, paddingTop: insets.top }}>

@@ -13,9 +13,11 @@ export interface BackendEnv {
   VITE_BACKEND?: string;
   VITE_SUPABASE_URL?: string;
   VITE_SUPABASE_ANON_KEY?: string;
+  VITE_SITE_URL?: string;
   EXPO_PUBLIC_BACKEND?: string;
   EXPO_PUBLIC_SUPABASE_URL?: string;
   EXPO_PUBLIC_SUPABASE_ANON_KEY?: string;
+  EXPO_PUBLIC_SITE_URL?: string;
 }
 
 export function resolveBackend(env: BackendEnv): { mode: BackendMode; reason: string } {
@@ -37,6 +39,7 @@ export function serviceEnv(): BackendEnv {
     VITE_BACKEND: vite.VITE_BACKEND ?? proc.EXPO_PUBLIC_BACKEND ?? proc.VITE_BACKEND,
     VITE_SUPABASE_URL: vite.VITE_SUPABASE_URL ?? proc.EXPO_PUBLIC_SUPABASE_URL ?? proc.VITE_SUPABASE_URL,
     VITE_SUPABASE_ANON_KEY: vite.VITE_SUPABASE_ANON_KEY ?? proc.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? proc.VITE_SUPABASE_ANON_KEY,
+    VITE_SITE_URL: vite.VITE_SITE_URL ?? proc.EXPO_PUBLIC_SITE_URL ?? proc.VITE_SITE_URL,
   };
 }
 

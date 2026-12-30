@@ -1,4 +1,4 @@
-import { backend } from '@seen/services/backend';
+import { backend, serviceEnv } from '@seen/services/backend';
 import { getSupabaseClient } from '@seen/services/supabase/client';
 import { AuthError, passwordChecks, type Me } from './auth';
 
@@ -14,6 +14,10 @@ type Client = Awaited<ReturnType<typeof getSupabaseClient>>;
 type AuthErrorLike = { message?: string; status?: number; code?: string };
 
 export const remoteAuthEnabled = () => backend.mode === 'supabase';
+
+/** Where the reset email lands: the web app's recovery screen. Override with EXPO_PUBLIC_SITE_URL. */
+const SITE_URL = 'https://seen-sigma-eight.vercel.app';
+const resetRedirect = () => `${(serviceEnv().VITE_SITE_URL ?? SITE_URL).replace(/\/$/, '')}/#/reset-password/recovery`;
 
 async function meFor(client: Client, user: { id: string; email?: string; user_metadata?: Record<string, unknown> }): Promise<Me> {
   let name = '';
@@ -50,7 +54,7 @@ export async function remoteSession(): Promise<Me | null> {
 
 export async function remoteSignUp(input: { name: string; email: string; password: string }): Promise<Me> {
   const email = input.email.trim().toLowerCase();
-  if (!input.name.trim() || !/^\S@\S+\.\S+$/.test(email)) throw new AuthError('invalid');
+  if (!input.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AuthError('invalid');
   if (!passwordChecks(input.password).ok) throw new AuthError('weak');
   const client = await getSupabaseClient();
   const { data, error } = await client.auth.signUp({ email, password: input.password, options: { data: { name: input.name.trim() } } });
@@ -66,6 +70,15 @@ export async function remoteSignIn(emailRaw: string, password: string): Promise<
   if (error) throw toAuthError(error);
   if (!data.session?.user) throw new AuthError('wrong');
   return meFor(client, data.session.user);
+}
+
+/** Emails a password-reset link. The link opens the web recovery screen; the person signs back in here after. */
+export async function remoteResetPassword(emailRaw: string): Promise<void> {
+  const email = emailRaw.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AuthError('invalid');
+  const client = await getSupabaseClient();
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: resetRedirect() });
+  if (error) throw toAuthError(error);
 }
 
 export async function remoteSignOut(): Promise<void> {

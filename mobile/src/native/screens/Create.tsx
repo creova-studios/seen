@@ -106,9 +106,9 @@ export function CreateHub() {
           <View style={styles.rowActions}>
             {sub.status === 'published' && <Button label={t('native.create.view', lang)} variant="secondary" onPress={async () => { await syncPublishedStoriesFromBackend(); nav.navigate('Story', { id: sub.id }); }} />}
             {sub.status === 'changes_requested' && (
-              <Button label={t('native.create.resubmit', lang)} variant="secondary" onPress={() => { api.intake.submitForReview(sub.id).then(reload).catch(() => Alert.alert(t('native.create.actionFailed', lang))); }} />
+              <Button label={t('native.create.resubmit', lang)} variant="secondary" onPress={() => nav.navigate('CreateFlow', { draftId: sub.id, editId: sub.id })} />
             )}
-            {(sub.status === 'draft' || sub.status === 'changes_requested') && (
+            {sub.status === 'draft' && (
               <Button label={t('native.create.edit', lang)} variant="secondary" onPress={() => nav.navigate('CreateFlow', { draftId: sub.id, editId: sub.id })} />
             )}
             {sub.status !== 'withdrawn' && sub.status !== 'removed' && sub.status !== 'draft' && (
@@ -189,6 +189,8 @@ export function CreateFlow() {
   const [done, setDone] = useState<{ kind: 'published' | 'submitted'; id?: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const loaded = useRef(false);
+  const formRef = useRef(form);
+  formRef.current = form;
 
   useEffect(() => {
     if (!user || loaded.current) return;
@@ -206,6 +208,20 @@ export function CreateFlow() {
     const existing = myDrafts(user.id).find(d => d.id === draftId);
     if (existing) setForm(formFromDraft(existing, lang));
   }, [user, draftId, editId, lang]);
+
+  // Autosave: a short debounce after the last keystroke keeps the draft alive across a force-quit.
+  // Edits (editId) update the intake record itself on submit, so there is nothing to autosave.
+  useEffect(() => {
+    if (!user || editId) return;
+    const id = setTimeout(() => {
+      try {
+        saveDraft(user.id, draftId, formRef.current);
+      } catch {
+        /* quota or serialization: persist() on step change still reports it */
+      }
+    }, 800);
+    return () => clearTimeout(id);
+  }, [form, user, draftId, editId]);
 
   if (!user) return null;
   const set = (patch: Partial<CreateForm>) => setForm(f => ({ ...f, ...patch }));
