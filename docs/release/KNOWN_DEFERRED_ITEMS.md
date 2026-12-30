@@ -4,8 +4,8 @@ Owners are roles until named. P0 = blocks open beta · P1 = next sprint · P2 = 
 
 | # | Item | Why deferred | Owner | Priority |
 |---|---|---|---|---|
-| D1 | Supabase adapter for `SeenApi` + Supabase Auth (replace local accounts) | Needs project access, migrations, RLS policies | Backend | P0 (open beta) |
-| D2 | Server/RLS enforcement of roles and tenancy; two-tenant tests | Depends on D1 | Backend + Security | P0 |
+| D1 | ~~Supabase adapter for `SeenApi` + Supabase Auth~~ — **done**: `services/supabase/*` + `remoteAuth.ts` (mobile), env-gated | Done; live project still paused (see RESTORE_SUPABASE.md) | Backend | — |
+| D2 | ~~Server/RLS enforcement of roles and tenancy~~ — **done**: column-level `profiles.role` protection, staff-gated invitation RPCs, RLS on all tables (verified 2026-12-30, docs/security/VERIFICATION_2026-12.md) | Done | — | — |
 | D3 | ~~Real-organisation partner claims~~ — **removed** 2026-09-24 (story data + publish wizard). Re-add institutional partners only from signed agreements | Done | — | — |
 | D4 | Funding listings: **12 real listings added** 2026-09-24. Still needed: an owner who re-verifies monthly (docs/product/FUNDING_LISTINGS.md), then move listings to the database | Owner | Product | P1 |
 | D5 | Role-request approval UI in Admin | Needs D1 for real effect | Frontend | P1 |
@@ -22,5 +22,5 @@ Owners are roles until named. P0 = blocks open beta · P1 = next sprint · P2 = 
 | D16 | OTP sign-in (Figma OTP Field) and social login | Needs D1; social login currently disabled with "coming soon" | Backend | P2 |
 | D17 | Record real narration audio (player falls back to device voice until then) | Content production | Content | P1 |
 | D18 | Fraunces headings (Figma) vs Inter (live) — test with users | Brand decision | Design | P3 |
-| D19 | Expo mobile app audit and parity | Out of scope this pass | Mobile | P3 |
+| D19 | ~~Expo mobile app audit and parity~~ — **done** 2026-12-30: full audit + fixes, see docs/audit/MOBILE_AUDIT.md | Done | Mobile | — |
 | D20 | Stripe integration for subscriptions/payouts | Needs D1 + business setup | Backend | P2 |

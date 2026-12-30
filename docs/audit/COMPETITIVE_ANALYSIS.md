@@ -1,0 +1,57 @@
+# Competitive Analysis — 2026-12-30
+
+Benchmarks for SEEN's positioning. SEEN is not a social network: it is a curated,
+editorially-reviewed storytelling platform with creator funding. The matrix below maps
+what each competitor does well to what SEEN should learn — and deliberately do differently.
+
+## Positioning
+
+| | Instagram | TikTok | YouTube | Reddit | Publishers | Substack | **SEEN** |
+|---|---|---|---|---|---|---|---|
+| Core loop | Visual scroll | Video FYP | Watch/browse | Community discussion | Read articles | Newsletter publish | Read/listen to reviewed stories |
+| Content gate | None | None | None | Community mods | Editorial desk | Author-owned | **Editorial review before publish** |
+| Creator economics | Ad share | Creator fund | AdSense | None | Salaries | Subscriptions | **Funding listings + tracked deadlines** |
+| Identity | Social graph | Interest graph | Channel subs | Communities | Masthead | Publication | **Creator-owned stories + collections** |
+| Trust model | Report/block | For You controls | Brand safety | Mods/karma | Masthead credibility | Direct relationship | **Review pipeline + report/block + notes** |
+
+## What to learn from each
+
+- **Instagram** — frictionless creation and sharing; profile as identity surface. SEEN
+  already has share sheet + creator profiles; creation is intentionally heavier (review).
+- **TikTok** — discovery quality and instant consumption. SEEN's analogue is narration +
+  follow-along reading; Explore needs stronger topic/topic-diversity signals (partially
+  there via interest chips + themes).
+- **YouTube** — the full creator lifecycle: publish → audience → analytics. SEEN has
+  publish + followers; **creator analytics is the biggest lifecycle gap** (views/reads are
+  not surfaced to creators).
+- **Reddit** — community trust infrastructure and feedback controls. SEEN has report/block;
+  "not interested" feedback on recommendations is missing.
+- **NYT / publishers** — editorial hierarchy, long-form typography, credibility markers.
+  SEEN's reader themes + collections move this direction; chapter-jump UI and richer
+  story-page metadata would close more of the gap.
+- **Substack** — direct creator↔audience ownership. SEEN's private notes-to-creator is a
+  differentiated version of this; funding listings extend it toward sustainability.
+
+## Deliberate differences (do not copy)
+
+- No infinite engagement-optimised feed; For You is curated rails, not an algorithmic slot machine.
+- No public comments/social graph; interaction is save/follow/private-note — keeps the
+  "not social media" promise that onboarding leads with.
+- Publishing requires editorial review — slower than TikTok/IG, but it is the trust
+  differentiator vs. user-generated slop.
+
+## Priority opportunities (evidence-ranked)
+
+1. **Creator analytics** — reads/listens/follows per story. Data partially exists
+   (listenSeconds, readDays); needs aggregation + a creator-facing surface.
+2. **Recommendation feedback** — "less like this" on For You cards; feeds `storiesForInterests`.
+3. **Discovery depth** — trending rail exists; add "new this week" and creator spotlights.
+4. **Chapter-jump / resume UX** — long stories currently require sequential paging.
+5. **Media richness** — catalogue is text+narration; image galleries per chapter would
+   close the editorial-quality gap vs. publishers (media pipeline exists in schema:
+   `media_assets`, `chapters.media`).
+
+## What SEEN should not chase pre-beta
+
+- Real-time chat/messaging, public comments, livestreaming, short-form video — all
+  off-mission and off-roadmap for the Jan 1 store deadline.
