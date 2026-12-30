@@ -24,3 +24,5 @@ Owners are roles until named. P0 = blocks open beta · P1 = next sprint · P2 = 
 | D18 | Fraunces headings (Figma) vs Inter (live) — test with users | Brand decision | Design | P3 |
 | D19 | ~~Expo mobile app audit and parity~~ — **done** 2026-12-30: full audit + fixes, see docs/audit/MOBILE_AUDIT.md | Done | Mobile | — |
 | D20 | Stripe integration for subscriptions/payouts | Needs D1 + business setup | Backend | P2 |
+| D21 | Password-reset recovery surface: Supabase emails redirect to the Vercel web app, which is 402-disabled. Needs either a web-app redeploy (Netlify/Cloudflare Pages) or a recovery page on seen.creova.one before remote accounts can reset passwords | Infra decision | DevOps | P1 |
+| D22 | Supabase project `seen` still paused: free-plan 2-active-project limit (creova + kilimo_ai hold the slots). Owner chose to leave it paused 2026-12; unpause needs a slot freed or a plan upgrade, then apply migration 0007 | Owner decision | DevOps | P1 |
