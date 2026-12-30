@@ -6,6 +6,7 @@ import { getChaptersForStory, getLocalizedText, getStoryWorldById, readingStats,
 import { maybeAskForReview } from '../reviewPrompt';
 import { RATES, formatTime, usePlayer } from '../player';
 import { narrationFor } from '../narration';
+import { recordEngagement } from '../engagement';
 import { useApp } from '../storage';
 import { useGuest } from '../guest';
 import { c, font, gutter, radius, space } from '../theme';
@@ -85,6 +86,8 @@ export function Reader() {
   useEffect(() => {
     if (!chapter || !story) return;
     rememberChapter(id, i);
+    if (i > 0) recordEngagement('chapter', id);
+    if (i === chapters.length - 1) recordEngagement('finish', id);
     player.load(
       {
         storyId: id,

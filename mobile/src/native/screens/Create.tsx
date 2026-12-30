@@ -6,6 +6,8 @@ import {
   AUDIENCES, blankForm, formFromDraft, formFromIntakeRecord, myDrafts, myStories, newDraftId, publish, publishBlocker, removeDraft, saveDraft, submitStoryForReview, THEMES, toggle, WARNINGS, type CreateForm,
 } from '../create';
 import { api, type IntakeStoryRecord, type StoryLifecycleStatus } from '@seen/services';
+import { getSupabaseClient } from '@seen/services/supabase/client';
+import { remoteAuthEnabled } from '../remoteAuth';
 import { getLocalizedText, syncPublishedStoriesFromBackend, t, type Language } from '../data';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
@@ -54,6 +56,27 @@ async function withdrawSubmission(id: string, lang: Language, reload: () => void
   ]);
 }
 
+interface StoryStats {
+  story_id: string;
+  opens: number;
+  chapters: number;
+  finishes: number;
+  readers: number;
+}
+
+/** Read stats for the creator's published stories; best-effort, remote accounts only. */
+async function loadStoryStats(): Promise<Record<string, StoryStats>> {
+  if (!remoteAuthEnabled()) return {};
+  try {
+    const client = await getSupabaseClient();
+    const { data, error } = await client.rpc('my_story_stats');
+    if (error || !Array.isArray(data)) return {};
+    return Object.fromEntries((data as StoryStats[]).map(r => [r.story_id, r]));
+  } catch {
+    return {};
+  }
+}
+
 /** Your stories: submissions in review, published ones, drafts to resume, and the way to start a new one. */
 export function CreateHub() {
   const nav = useNavigation<any>();
@@ -61,8 +84,10 @@ export function CreateHub() {
   const { lang, user } = useApp();
   const [, refresh] = useState(0);
   const [subs, setSubs] = useState<IntakeStoryRecord[]>([]);
+  const [stats, setStats] = useState<Record<string, StoryStats>>({});
   const loadSubs = () => {
     api.intake.listMyStories().then(setSubs).catch(() => setSubs([]));
+    void loadStoryStats().then(setStats);
   };
   useEffect(() => {
     const unsub = nav.addListener('focus', () => {
@@ -99,6 +124,7 @@ export function CreateHub() {
             <Text style={styles.rowTitle}>{sub.title}</Text>
             <Text style={styles.meta}>
               {statusLabel(sub.status, lang)} · v{sub.version}
+              {sub.status === 'published' && stats[sub.id] ? ` · ${t('native.stats.reads', lang, { n: String(stats[sub.id].opens) })} · ${t('native.stats.finished', lang, { n: String(stats[sub.id].finishes) })}` : ''}
               {sub.reviewNotes ? ` · ${t('native.create.reviewNote', lang)}` : ''}
             </Text>
             {sub.reviewNotes ? <Text style={styles.hint}>{sub.reviewNotes}</Text> : null}

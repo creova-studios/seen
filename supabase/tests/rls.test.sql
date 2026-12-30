@@ -202,6 +202,24 @@ select t.expect_fail($$update reports set status='open'$$, 'direct report update
 select t.as_user('00000000-0000-0000-0000-00000000000b'); select t.eq((select count(*) from audit_log)::int, 0, 'audit hidden from non-staff');
 reset role;
 
+-- engagement events: RPC-only writes, staff-only raw reads, author-only aggregates
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-00000000000b');
+select record_engagement((select id from stories where title='Pub'), 'open');
+select record_engagement((select id from stories where title='Pub'), 'chapter');
+select t.expect_fail($$select record_engagement((select id from stories where title='Draft'), 'open')$$, 'events on unpublished story');
+select t.expect_fail($$select record_engagement((select id from stories where title='Pub'), 'bogus')$$, 'invalid event kind');
+select t.expect_fail($$insert into engagement_events(story_id, actor_id, kind) values ((select id from stories where title='Pub'),'00000000-0000-0000-0000-00000000000b','open')$$, 'direct event insert');
+select t.eq((select count(*) from engagement_events)::int, 0, 'raw events hidden from non-staff');
+select t.eq((select count(*) from my_story_stats())::int, 0, 'non-author sees no stats');
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+select t.eq((select opens from my_story_stats() where story_id = (select id from stories where title='Pub')), 1::bigint, 'author sees opens');
+select t.as_user('00000000-0000-0000-0000-00000000000c');
+select t.eq((select count(*) from engagement_events)::int, 2, 'staff reads raw events');
+reset role; set role anon;
+select t.expect_fail($$select record_engagement((select id from stories where title='Pub'), 'open')$$, 'anon cannot record');
+reset role;
+
 -- deletion: author deletes account; stories, notes gone; report retained and anonymised
 set role authenticated; select t.as_user('00000000-0000-0000-0000-00000000000b'); select delete_my_account();
 reset role;

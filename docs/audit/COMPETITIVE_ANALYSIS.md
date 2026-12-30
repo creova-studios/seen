@@ -44,8 +44,10 @@ what each competitor does well to what SEEN should learn — and deliberately do
 
 ## Priority opportunities (evidence-ranked)
 
-1. **Creator analytics** — reads/listens/follows per story. Data partially exists
-   (listenSeconds, readDays); needs aggregation + a creator-facing surface.
+1. **Creator analytics** — partially shipped: `engagement_events` + `record_engagement` /
+   `my_story_stats` RPCs (migration 0007, RLS-tested), mobile records opens/chapters/finishes
+   for `db_` stories and CreateHub shows reads+finishes per published story. Still missing:
+   web instrumentation, richer metrics (listen time, followers), and a dedicated analytics view.
 2. ~~**Recommendation feedback**~~ — shipped: "not interested" button on For You cards,
    persisted per-device, unhide via the story page.
 3. ~~**Discovery depth**~~ — shipped: "New this week" rail (backend-published stories with

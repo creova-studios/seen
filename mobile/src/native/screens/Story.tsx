@@ -1,9 +1,10 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getChaptersForStory, getCreators, getLocalizedText, getStoryWorldById, t } from '../data';
+import { recordEngagement } from '../engagement';
 import { useApp } from '../storage';
 import { useGuest } from '../guest';
 import { NoteSheet, ReportSheet } from '../Safety';
@@ -21,6 +22,9 @@ export function Story() {
   const { height } = useWindowDimensions();
   const [sheet, setSheet] = useState<'note' | 'report' | null>(null);
   const story = getStoryWorldById(id);
+  useEffect(() => {
+    recordEngagement('open', id);
+  }, [id]);
   if (!story) return <View style={styles.missing}><Text style={{ color: c.text }}>{t('unavail.title', lang)}</Text></View>;
   const chapters = getChaptersForStory(id);
   const saved = isSaved(id);

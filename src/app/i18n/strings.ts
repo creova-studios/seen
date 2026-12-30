@@ -534,6 +534,8 @@ export const STRINGS = {
   "native.rail.trending": { en: "Trending", fr: "Tendances", es: "Tendencias" },
   "native.rail.thisWeek": { en: "New this week", fr: "Nouveautés de la semaine", es: "Nuevas de la semana" },
   "native.rail.creators": { en: "Creators to follow", fr: "Créateurs à suivre", es: "Creadores por seguir" },
+  "native.stats.reads": { en: "{n} reads", fr: "{n} lectures", es: "{n} lecturas" },
+  "native.stats.finished": { en: "{n} finished", fr: "{n} terminées", es: "{n} terminadas" },
   "native.card.story": { en: "Story", fr: "Histoire", es: "Historia" },
   "native.notInterested": { en: "Not interested", fr: "Pas intéressé·e", es: "No me interesa" },
   "native.showInForYou": { en: "Show in For You again", fr: "Réafficher dans Pour vous", es: "Volver a mostrar en Para ti" },

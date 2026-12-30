@@ -9,6 +9,7 @@ Account deletion is `delete_my_account()` (idempotent, `supabase/migrations/0001
 | Notes sent | Deleted (cascade) | Sender's personal data |
 | Notes received | Deleted (cascade) | Creator account is gone |
 | Blocks, notification preferences | Deleted (cascade) | Personal settings |
+| Engagement events (story reads) | Deleted (cascade via actor and story) | Reader's activity tied to their account |
 | Reports filed | Retained, reporter anonymised (`reporter_id` null) | Moderation evidence; no personal link remains |
 | Reports about the account | Retained | Moderation record |
 | Audit log rows | Retained, actor anonymised | Accountability of staff actions |
