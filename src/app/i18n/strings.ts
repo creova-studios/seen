@@ -533,6 +533,8 @@ export const STRINGS = {
   "native.rail.new": { en: "New", fr: "Nouveautés", es: "Nuevas" },
   "native.rail.trending": { en: "Trending", fr: "Tendances", es: "Tendencias" },
   "native.card.story": { en: "Story", fr: "Histoire", es: "Historia" },
+  "native.notInterested": { en: "Not interested", fr: "Pas intéressé·e", es: "No me interesa" },
+  "native.showInForYou": { en: "Show in For You again", fr: "Réafficher dans Pour vous", es: "Volver a mostrar en Para ti" },
   "native.card.oneStory": { en: "1 story", fr: "1 histoire", es: "1 historia" },
   "native.saveToLibrary": { en: "Save to Library", fr: "Enregistrer dans la bibliothèque", es: "Guardar en la biblioteca" },
   "native.removeFromLibrary": { en: "Remove from Library", fr: "Retirer de la bibliothèque", es: "Quitar de la biblioteca" },

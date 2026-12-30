@@ -24,8 +24,10 @@ what each competitor does well to what SEEN should learn — and deliberately do
 - **YouTube** — the full creator lifecycle: publish → audience → analytics. SEEN has
   publish + followers; **creator analytics is the biggest lifecycle gap** (views/reads are
   not surfaced to creators).
-- **Reddit** — community trust infrastructure and feedback controls. SEEN has report/block;
-  "not interested" feedback on recommendations is missing.
+- **Reddit** — community trust infrastructure and feedback controls. SEEN has report/block
+  and, since the beta-readiness pass, "not interested" feedback on For You cards
+  (`hiddenStories` in mobile storage; hidden stories leave For You but stay in Explore,
+  with an unhide action on the story page).
 - **NYT / publishers** — editorial hierarchy, long-form typography, credibility markers.
   SEEN's reader themes + collections move this direction; chapter-jump UI and richer
   story-page metadata would close more of the gap.
@@ -44,9 +46,11 @@ what each competitor does well to what SEEN should learn — and deliberately do
 
 1. **Creator analytics** — reads/listens/follows per story. Data partially exists
    (listenSeconds, readDays); needs aggregation + a creator-facing surface.
-2. **Recommendation feedback** — "less like this" on For You cards; feeds `storiesForInterests`.
+2. ~~**Recommendation feedback**~~ — shipped: "not interested" button on For You cards,
+   persisted per-device, unhide via the story page.
 3. **Discovery depth** — trending rail exists; add "new this week" and creator spotlights.
-4. **Chapter-jump / resume UX** — long stories currently require sequential paging.
+4. ~~**Chapter-jump / resume UX**~~ — shipped: the "CHAPTER X OF Y" eyebrow in Reader opens
+   a chapter picker; long stories no longer require sequential paging.
 5. **Media richness** — catalogue is text+narration; image galleries per chapter would
    close the editorial-quality gap vs. publishers (media pipeline exists in schema:
    `media_assets`, `chapters.media`).

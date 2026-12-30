@@ -48,9 +48,11 @@ interface Persisted {
   readDays: string[];
   /** What they said they came for at onboarding (discover/learn/share/audience). */
   purposes: string[];
+  /** Stories they marked "not interested" — hidden from For You recommendations, still in Explore. */
+  hiddenStories: string[];
 }
 const KEY = 'seen.native.v1';
-const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {}, readerPrefs: { size: 'm', theme: 'dark' }, readDays: [], purposes: [] };
+const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {}, readerPrefs: { size: 'm', theme: 'dark' }, readDays: [], purposes: [], hiddenStories: [] };
 
 const ACCOUNTS = 'seen.native.accounts.v1';
 const accountStore: AccountStore = {
@@ -113,6 +115,8 @@ interface AppState extends Persisted {
   rememberChapter: (storyId: string, index: number) => void;
   setReaderPrefs: (p: Partial<Persisted['readerPrefs']>) => void;
   setPurposes: (purposes: string[]) => void;
+  toggleHiddenStory: (storyId: string) => void;
+  isHiddenStory: (storyId: string) => boolean;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -243,6 +247,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         }),
       setReaderPrefs: p => update(prev => ({ ...prev, readerPrefs: { ...prev.readerPrefs, ...p } })),
       setPurposes: purposes => update(p => ({ ...p, purposes })),
+      toggleHiddenStory: id => update(p => ({ ...p, hiddenStories: p.hiddenStories.includes(id) ? p.hiddenStories.filter(x => x !== id) : [...p.hiddenStories, id] })),
+      isHiddenStory: id => data.hiddenStories.includes(id),
     }),
     [data, ready, user, update],
   );

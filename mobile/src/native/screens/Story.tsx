@@ -15,7 +15,7 @@ const NAMES = { en: 'English', fr: 'Français', es: 'Español' } as const;
 export function Story() {
   const nav = useNavigation<any>();
   const { id } = useRoute<any>().params as { id: string };
-  const { lang, isSaved, toggleSaved, chapter: last } = useApp();
+  const { lang, isSaved, toggleSaved, chapter: last, isHiddenStory, toggleHiddenStory } = useApp();
   const insets = useSafeAreaInsets();
   const { requireAccount } = useGuest();
   const { height } = useWindowDimensions();
@@ -24,6 +24,7 @@ export function Story() {
   if (!story) return <View style={styles.missing}><Text style={{ color: c.text }}>{t('unavail.title', lang)}</Text></View>;
   const chapters = getChaptersForStory(id);
   const saved = isSaved(id);
+  const hidden = isHiddenStory(id);
   const start = Math.min(last[id] ?? 0, Math.max(0, chapters.length - 1));
   const missing = !story.languagesAvailable.includes(lang);
   const shownLang = story.languagesAvailable.includes('en') ? 'en' : story.languagesAvailable[0];
@@ -63,6 +64,11 @@ export function Story() {
           <Press accessibilityRole="button" onPress={() => requireAccount({ reason: 'report', subject: getLocalizedText(story.title, lang) }, () => setSheet('report'))} style={styles.safetyAction}>
             <Text style={styles.safetyText}>{t('report.open.story', lang)}</Text>
           </Press>
+          {hidden && (
+            <Press accessibilityRole="button" onPress={() => toggleHiddenStory(id)} style={styles.safetyAction}>
+              <Text style={styles.safetyText}>{t('native.showInForYou', lang)}</Text>
+            </Press>
+          )}
         </View>
         <Button label={last[id] ? t('native.continue', lang) : t('story.start', lang)} icon="▶" onPress={() => (start > 0 ? requireAccount({ reason: 'continue', subject: getLocalizedText(story.title, lang) }, () => nav.navigate('Reader', { id, index: start })) : nav.navigate('Reader', { id, index: start }))} style={{ marginTop: space.xl }} />
         <Text style={styles.h2}>{t('native.chapters', lang)}</Text>

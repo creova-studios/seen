@@ -13,7 +13,7 @@ import { Button, Cover, Eyebrow, Press } from '../ui';
 
 export function ForYou() {
   const nav = useNavigation<any>();
-  const { lang, interests, setInterests, chapter, purposes, user, creatorIntroSeen } = useApp();
+  const { lang, interests, setInterests, chapter, purposes, user, creatorIntroSeen, hiddenStories, toggleHiddenStory } = useApp();
   const { requireAccount } = useGuest();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -28,7 +28,12 @@ export function ForYou() {
     }
   };
   const hero = stories.find(s => s.featured) ?? stories[0];
-  const picked = storiesForInterests(interests, lang).slice(0, 8);
+  const isHidden = (id: string) => hiddenStories.includes(id);
+  const hide = (id: string) => toggleHiddenStory(id);
+  const picked = storiesForInterests(interests, lang)
+    .map(i => stories.find(s => s.id === i.id))
+    .filter((s): s is StoryWorld => !!s && !isHidden(s.id))
+    .slice(0, 8);
   const open = (s: StoryWorld) => nav.navigate('Story', { id: s.id });
   const inProgress = stories.filter(s => (chapter[s.id] ?? 0) > 0);
   const openContinue = (s: StoryWorld) =>
@@ -37,7 +42,9 @@ export function ForYou() {
     { title: t('native.rail.featured', lang), items: stories.filter(s => s.featured && s.id !== hero?.id) },
     { title: t('native.rail.new', lang), items: stories.filter(s => s.new) },
     { title: t('native.rail.trending', lang), items: stories.filter(s => s.trending) },
-  ].filter(r => r.items.length > 0);
+  ]
+    .map(r => ({ ...r, items: r.items.filter(s => !isHidden(s.id)) }))
+    .filter(r => r.items.length > 0);
   const wantsToCreate = purposes.includes('share') || purposes.includes('audience');
 
   return (
@@ -73,7 +80,7 @@ export function ForYou() {
         {interests.length > 0 && picked.length > 0 && (
           <View style={{ marginTop: space.lg }} accessibilityLabel={t('native.basedOnInterests', lang)}>
             <Text style={styles.h2}>{t('native.basedOnInterests', lang)}</Text>
-            <FlatList horizontal data={picked} keyExtractor={s => s.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter, gap: space.md }} renderItem={({ item }) => <StoryCard story={stories.find(s => s.id === item.id)!} onPress={() => nav.navigate('Story', { id: item.id })} />} />
+            <FlatList horizontal data={picked} keyExtractor={s => s.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter, gap: space.md }} renderItem={({ item }) => <StoryCard story={item} onPress={() => nav.navigate('Story', { id: item.id })} onHide={() => hide(item.id)} />} />
           </View>
         )}
       </View>
@@ -111,7 +118,7 @@ export function ForYou() {
             keyExtractor={s => s.id}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: gutter, gap: space.md }}
-            renderItem={({ item }) => <StoryCard story={item} onPress={() => open(item)} />}
+            renderItem={({ item }) => <StoryCard story={item} onPress={() => open(item)} onHide={() => hide(item.id)} />}
           />
         </View>
       ))}
@@ -119,11 +126,24 @@ export function ForYou() {
   );
 }
 
-export function StoryCard({ story, onPress, wide }: { story: StoryWorld; onPress: () => void; wide?: boolean }) {
+export function StoryCard({ story, onPress, wide, onHide }: { story: StoryWorld; onPress: () => void; wide?: boolean; onHide?: () => void }) {
   const { lang } = useApp();
   return (
     <Press accessibilityRole="button" accessibilityLabel={getLocalizedText(story.title, lang)} onPress={onPress} style={{ width: wide ? '100%' : 150 }}>
-      <Cover uri={story.coverImage} style={{ width: '100%', height: wide ? 220 : 200, borderRadius: radius.md, borderWidth: 1, borderColor: c.border }} />
+      <View>
+        <Cover uri={story.coverImage} style={{ width: '100%', height: wide ? 220 : 200, borderRadius: radius.md, borderWidth: 1, borderColor: c.border }} />
+        {onHide && (
+          <Press
+            accessibilityRole="button"
+            accessibilityLabel={`${t('native.notInterested', lang)} — ${getLocalizedText(story.title, lang)}`}
+            onPress={onHide}
+            hitSlop={8}
+            style={styles.hideBtn}
+          >
+            <Text style={styles.hideGlyph}>–</Text>
+          </Press>
+        )}
+      </View>
       <Text style={styles.cardEyebrow}>{`${t('native.card.story', lang).toUpperCase()} · ${story.totalDuration}`}</Text>
       <Text style={styles.cardTitle} numberOfLines={2}>{getLocalizedText(story.title, lang)}</Text>
       <Text style={styles.cardSub} numberOfLines={1}>{getLocalizedText(story.creator, lang)}</Text>
@@ -144,4 +164,6 @@ const styles = StyleSheet.create({
   createBody: { color: c.secondary, fontSize: 14, lineHeight: 20, marginTop: space.xs },
   cardTitle: { color: c.text, fontSize: 15, fontWeight: '600', marginTop: 4 },
   cardSub: { color: c.secondary, fontSize: 12, marginTop: 2 },
+  hideBtn: { position: 'absolute', top: space.sm, right: space.sm, width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.65)', alignItems: 'center', justifyContent: 'center' },
+  hideGlyph: { color: '#fff', fontSize: 18, fontWeight: '600', marginTop: -2 },
 });
