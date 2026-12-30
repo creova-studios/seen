@@ -385,6 +385,8 @@ export const STRINGS = {
   "native.acct.forgotSent": { en: "If an account exists for that email, a reset link is on its way. Open it to choose a new password, then sign in.", fr: "Si un compte existe pour ce courriel, un lien de réinitialisation est en route. Ouvrez-le pour choisir un nouveau mot de passe, puis connectez-vous.", es: "Si existe una cuenta para ese correo, un enlace de restablecimiento está en camino. Ábrelo para elegir una nueva contraseña e inicia sesión." },
   "native.acct.forgotLocal": { en: "This account lives only on this phone, so there is no email to send a reset link to.", fr: "Ce compte vit seulement sur ce téléphone : aucun courriel ne peut recevoir de lien de réinitialisation.", es: "Esta cuenta solo existe en este teléfono, así que no hay correo al que enviar un enlace de restablecimiento." },
   "native.acct.checkEmail": { en: "Enter your account email first.", fr: "Entrez d'abord le courriel de votre compte.", es: "Primero escribe el correo de tu cuenta." },
+  "native.acct.show": { en: "Show", fr: "Afficher", es: "Mostrar" },
+  "native.acct.hide": { en: "Hide", fr: "Masquer", es: "Ocultar" },
   "native.interests.title": { en: "What do you like to read, hear and watch?", fr: "Qu'aimez-vous lire, écouter et regarder ?", es: "¿Qué te gusta leer, escuchar y ver?" },
   "native.interests.sub": { en: "Optional. We use this to pick what you see first. Change it any time.", fr: "Facultatif. Cela nous aide à choisir ce que vous voyez en premier. Modifiable en tout temps.", es: "Opcional. Lo usamos para elegir lo que ves primero. Puedes cambiarlo cuando quieras." },
   "native.interests.next": { en: "Next: create your account", fr: "Suivant : créer votre compte", es: "Siguiente: crear tu cuenta" },

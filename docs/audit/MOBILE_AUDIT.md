@@ -34,6 +34,9 @@ severity and listed below.
 | 10 | Account deletion left audio playing | `player.stop()` before `deleteAccount()` | `5dcf230` |
 | 11 | Create wizard lost input on force-quit | 800 ms debounced draft autosave | `5dcf230` |
 | 12 | Progress bar not adjustable via screen reader | VoiceOver increment/decrement actions (±5%) | `5dcf230` |
+| 13 | Notifications inbox stale until remount | Pull-to-refresh (`RefreshControl`, background reload) | `HEAD` |
+| 14 | Interests had no guest path | "Explore as guest" under the account CTA | `HEAD` |
+| 15 | Password field had no visibility toggle | Show/Hide toggle on the password field (EN/FR/ES) | `HEAD` |
 
 Earlier rounds (same branch): Supabase auth (`e03a3c5`), deep links + share + continue-reading
 (`877171a`), intake review pipeline (`46e44a4`), onboarding hero + legal pages + deadline
@@ -43,9 +46,7 @@ notifications (`98f716e`), review prompt (`1b737d3`).
 
 ## Remaining known items (low severity)
 
-- Notifications inbox has no pull-to-refresh.
-- Interests screen has no guest skip (reachable via Purpose back path only).
-- Account form has no confirm-password field or show/hide toggle; `invalid` maps to a generic error.
+- Account form has no confirm-password field (show/hide toggle added; confirmation deliberately omitted as friction — revisit if support tickets show typos).
 - Sign-out/sign-in on one device merges saved stories/follows/progress across accounts (device-level state).
 - Collections titles/descriptions/curator strings are English-only; funding listing content is English-only (real data).
 - No chapter-jump UI inside Reader (prev/next only).

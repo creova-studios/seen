@@ -111,7 +111,7 @@ export function Manifesto() {
 export function Interests() {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { lang, interests, setInterests } = useApp();
+  const { lang, interests, setInterests, enterGuest } = useApp();
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
       <ScrollView contentContainerStyle={{ padding: gutter, paddingTop: insets.top + space.xl }}>
@@ -123,6 +123,9 @@ export function Interests() {
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
         <Button label={interests.length ? t('native.interests.next', lang) : t('native.interests.skip', lang)} onPress={() => nav.navigate('Account', { firstRun: true, mode: 'signup' })} />
+        <Press accessibilityRole="button" onPress={enterGuest} style={styles.guest}>
+          <Text style={styles.guestText}>{t('guest.explore', lang)}</Text>
+        </Press>
       </View>
     </View>
   );

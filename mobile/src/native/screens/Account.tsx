@@ -21,6 +21,7 @@ export function Account() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const checks = passwordChecks(password);
   const valid = mode === 'signup' ? !!name.trim() && !!email.trim() && checks.ok : !!email.trim() && !!password;
@@ -75,7 +76,18 @@ export function Account() {
         <Text style={styles.title} accessibilityRole="header">{mode === 'signup' ? t('native.acct.create', lang) : t('native.acct.welcome', lang)}</Text>
         {mode === 'signup' && <Field label={t('native.acct.name', lang)} value={name} onChangeText={setName} autoComplete="name" />}
         <Field label={t('native.acct.email', lang)} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-        <Field label={t('native.acct.password', lang)} value={password} onChangeText={setPassword} secureTextEntry autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
+        <Field
+          label={t('native.acct.password', lang)}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!showPassword}
+          autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+          trailing={
+            <Press accessibilityRole="button" accessibilityLabel={t(showPassword ? 'native.acct.hide' : 'native.acct.show', lang)} onPress={() => setShowPassword(v => !v)} style={styles.reveal}>
+              <Text style={styles.revealText}>{t(showPassword ? 'native.acct.hide' : 'native.acct.show', lang)}</Text>
+            </Press>
+          }
+        />
         {mode === 'signup' && (
           <Text style={[styles.rules, checks.ok && { color: c.success }]}>{t('native.acct.rules', lang)}</Text>
         )}
@@ -96,11 +108,14 @@ export function Account() {
   );
 }
 
-function Field({ label, ...props }: { label: string } & React.ComponentProps<typeof TextInput>) {
+function Field({ label, trailing, ...props }: { label: string; trailing?: React.ReactNode } & React.ComponentProps<typeof TextInput>) {
   return (
     <View style={{ marginTop: space.lg }}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput {...props} accessibilityLabel={label} placeholderTextColor={c.muted} style={styles.input} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <TextInput {...props} accessibilityLabel={label} placeholderTextColor={c.muted} style={[styles.input, { flex: 1 }]} />
+        {trailing}
+      </View>
     </View>
   );
 }
@@ -114,6 +129,8 @@ const styles = StyleSheet.create({
   error: { color: c.error, fontSize: 14, marginTop: space.md },
   notice: { color: c.success, fontSize: 14, marginTop: space.md, lineHeight: 20 },
   switch: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: space.md },
+  reveal: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
+  revealText: { color: c.secondary, fontSize: 13 },
   switchText: { color: c.text, fontSize: 14, textDecorationLine: 'underline' },
   local: { color: c.muted, fontSize: 12, textAlign: 'center', marginTop: space.lg },
 });
