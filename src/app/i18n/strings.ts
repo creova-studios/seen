@@ -387,6 +387,7 @@ export const STRINGS = {
   "native.acct.checkEmail": { en: "Enter your account email first.", fr: "Entrez d'abord le courriel de votre compte.", es: "Primero escribe el correo de tu cuenta." },
   "native.acct.show": { en: "Show", fr: "Afficher", es: "Mostrar" },
   "native.acct.hide": { en: "Hide", fr: "Masquer", es: "Ocultar" },
+  "reader.chapters": { en: "Chapters", fr: "Chapitres", es: "Capítulos" },
   "native.interests.title": { en: "What do you like to read, hear and watch?", fr: "Qu'aimez-vous lire, écouter et regarder ?", es: "¿Qué te gusta leer, escuchar y ver?" },
   "native.interests.sub": { en: "Optional. We use this to pick what you see first. Change it any time.", fr: "Facultatif. Cela nous aide à choisir ce que vous voyez en premier. Modifiable en tout temps.", es: "Opcional. Lo usamos para elegir lo que ves primero. Puedes cambiarlo cuando quieras." },
   "native.interests.next": { en: "Next: create your account", fr: "Suivant : créer votre compte", es: "Siguiente: crear tu cuenta" },

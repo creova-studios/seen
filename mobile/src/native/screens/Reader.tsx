@@ -66,6 +66,7 @@ export function Reader() {
   const { id, index } = useRoute<any>().params as { id: string; index?: number };
   const { lang, rememberChapter, readerPrefs, setReaderPrefs, readDays: readLog, chapter: progress } = useApp();
   const [displayOpen, setDisplayOpen] = useState(false);
+  const [chaptersOpen, setChaptersOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const player = usePlayer();
   const { requireAccount } = useGuest();
@@ -163,13 +164,38 @@ export function Reader() {
         </View>
       ) : null}
 
+      {chaptersOpen ? (
+        <View style={[styles.displayWrap, { top: insets.top + 56 }]} pointerEvents="box-none">
+          <Press style={StyleSheet.absoluteFill} onPress={() => setChaptersOpen(false)} />
+          <View style={[styles.chapterCard, { backgroundColor: pal.card, borderColor: pal.border }]}>
+            <ScrollView>
+              {chapters.map((ch, k) => (
+                <Press
+                  key={ch.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: k === i }}
+                  onPress={() => { setChaptersOpen(false); goTo(k); }}
+                  style={[styles.chapterRow, k === i && { backgroundColor: pal.onBg }]}
+                >
+                  <Text style={{ color: pal.soft, fontSize: 12, width: 30 }}>{ch.order}.</Text>
+                  <Text style={{ color: pal.ink, fontSize: 15, flex: 1 }} numberOfLines={1}>{getLocalizedText(ch.title, lang)}</Text>
+                  {k === i ? <Text style={{ color: pal.on, fontSize: 13 }}>✓</Text> : null}
+                </Press>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      ) : null}
+
       <ScrollView
         ref={scroller as never}
         onLayout={(e: LayoutChangeEvent) => setViewH(e.nativeEvent.layout.height)}
         onScrollBeginDrag={() => setPaused(true)}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: space.xxl }}
       >
-        <Text style={[styles.eyebrow, { color: pal.soft }]}>{t('reader.chapterOf', lang, { n: String(chapter.order), total: String(chapters.length) }).toUpperCase()}</Text>
+        <Press accessibilityRole="button" accessibilityLabel={t('reader.chapters', lang)} onPress={() => setChaptersOpen(v => !v)} style={styles.chapterEyebrow}>
+          <Text style={[styles.eyebrow, { color: pal.soft }]}>{t('reader.chapterOf', lang, { n: String(chapter.order), total: String(chapters.length) }).toUpperCase()}</Text>
+        </Press>
         <Text style={[styles.title, { color: pal.ink }]}>{title}</Text>
         <View onLayout={e => { setTextTop(e.nativeEvent.layout.y); setTextH(e.nativeEvent.layout.height); }}>
           <Text selectable style={[styles.body, sz]}>
@@ -251,6 +277,9 @@ const styles = StyleSheet.create({
   displayGlyph: { fontSize: 15, fontWeight: '700' },
   displayWrap: { position: 'absolute', right: gutter, left: gutter, zIndex: 10 },
   displayCard: { borderRadius: radius.md, borderWidth: 1, padding: space.md, maxWidth: 340, alignSelf: 'flex-end' },
+  chapterCard: { borderRadius: radius.md, borderWidth: 1, paddingVertical: space.xs, maxHeight: '55%', alignSelf: 'stretch' },
+  chapterRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingHorizontal: space.md },
+  chapterEyebrow: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   displayLabel: { fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: space.sm },
   displayRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   themePick: { alignItems: 'center', gap: 4, minWidth: 56 },

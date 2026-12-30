@@ -36,7 +36,8 @@ severity and listed below.
 | 12 | Progress bar not adjustable via screen reader | VoiceOver increment/decrement actions (±5%) | `5dcf230` |
 | 13 | Notifications inbox stale until remount | Pull-to-refresh (`RefreshControl`, background reload) | `HEAD` |
 | 14 | Interests had no guest path | "Explore as guest" under the account CTA | `HEAD` |
-| 15 | Password field had no visibility toggle | Show/Hide toggle on the password field (EN/FR/ES) | `HEAD` |
+| 15 | Password field had no visibility toggle | Show/Hide toggle on the password field (EN/FR/ES) | `ac93718` |
+| 16 | No chapter-jump UI in Reader | "CHAPTER X OF Y" eyebrow opens a chapter list (theme-aware, guest-gated via `goTo`) | `HEAD` |
 
 Earlier rounds (same branch): Supabase auth (`e03a3c5`), deep links + share + continue-reading
 (`877171a`), intake review pipeline (`46e44a4`), onboarding hero + legal pages + deadline
@@ -49,7 +50,6 @@ notifications (`98f716e`), review prompt (`1b737d3`).
 - Account form has no confirm-password field (show/hide toggle added; confirmation deliberately omitted as friction — revisit if support tickets show typos).
 - Sign-out/sign-in on one device merges saved stories/follows/progress across accounts (device-level state).
 - Collections titles/descriptions/curator strings are English-only; funding listing content is English-only (real data).
-- No chapter-jump UI inside Reader (prev/next only).
 - Reader transport controls stay dark in sepia/paper themes (design question, likely intentional).
 - `syncSharedAuthSession` stamps `role: 'creator'` in the local demo user DB — harmless locally
   (demo store is client-writable anyway); server mode reads `profiles.role`.
