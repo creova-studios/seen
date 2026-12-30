@@ -46,9 +46,11 @@ interface Persisted {
   readerPrefs: { size: 's' | 'm' | 'l'; theme: 'dark' | 'sepia' | 'paper' };
   /** Local days (YYYY-MM-DD) the reader opened a chapter — powers the streak. */
   readDays: string[];
+  /** What they said they came for at onboarding (discover/learn/share/audience). */
+  purposes: string[];
 }
 const KEY = 'seen.native.v1';
-const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {}, readerPrefs: { size: 'm', theme: 'dark' }, readDays: [] };
+const DEFAULT: Persisted = { lang: 'en', saved: [], following: [], chapter: {}, onboarded: false, guest: false, userId: null, interests: [], creatorIntroSeen: [], fundingTracked: [], fundingSteps: {}, readerPrefs: { size: 'm', theme: 'dark' }, readDays: [], purposes: [] };
 
 const ACCOUNTS = 'seen.native.accounts.v1';
 const accountStore: AccountStore = {
@@ -110,6 +112,7 @@ interface AppState extends Persisted {
   isFollowing: (creatorId: string) => boolean;
   rememberChapter: (storyId: string, index: number) => void;
   setReaderPrefs: (p: Partial<Persisted['readerPrefs']>) => void;
+  setPurposes: (purposes: string[]) => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -239,6 +242,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           return { ...p, chapter: { ...p.chapter, [id]: index }, readDays };
         }),
       setReaderPrefs: p => update(prev => ({ ...prev, readerPrefs: { ...prev.readerPrefs, ...p } })),
+      setPurposes: purposes => update(p => ({ ...p, purposes })),
     }),
     [data, ready, user, update],
   );

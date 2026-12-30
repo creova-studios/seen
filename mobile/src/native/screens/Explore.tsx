@@ -74,7 +74,7 @@ export function Explore() {
             </View>
           ) : mode === 'creators' ? (
             <View style={{ flex: 1 }}>
-              <CreatorCard creator={item} following={isFollowing(item.id)} onPress={() => nav.navigate('Creator', { id: item.id })} />
+              <CreatorCard creator={item} following={isFollowing(item.id)} lang={lang} onPress={() => nav.navigate('Creator', { id: item.id })} />
             </View>
           ) : (
             <CollectionRow collection={item} saved={collections.saved.includes(item.id)} onPress={() => nav.navigate('CollectionDetail', { id: item.id })} />

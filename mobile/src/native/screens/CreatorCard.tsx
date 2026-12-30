@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { creatorCover, initialsOf, type Creator } from '../data';
+import { creatorCover, initialsOf, t, type Creator, type Language } from '../data';
 import { c, radius, space } from '../theme';
 import { Cover, Press } from '../ui';
 
@@ -15,13 +15,13 @@ export function Avatar({ name, size = 48, ring }: { name: string; size?: number;
 }
 
 /** Image-led creator card: the creator's own work as the banner, a ringed avatar, theme tags and a story count. */
-export function CreatorCard({ creator, following, onPress }: { creator: Creator; following?: boolean; onPress: () => void }) {
+export function CreatorCard({ creator, following, lang, onPress }: { creator: Creator; following?: boolean; lang: Language; onPress: () => void }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={creator.name} onPress={onPress} style={styles.card}>
       <View style={{ height: 80 }}>
         <Cover uri={creatorCover(creator)} style={StyleSheet.absoluteFill} />
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, backgroundColor: c.accent }} />
-        {following ? <Text style={styles.badge}>FOLLOWING</Text> : null}
+        {following ? <Text style={styles.badge}>{t('native.following', lang).toUpperCase()}</Text> : null}
       </View>
       <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, marginTop: -24, gap: space.sm }}>
         <Avatar name={creator.name} ring />
@@ -29,7 +29,9 @@ export function CreatorCard({ creator, following, onPress }: { creator: Creator;
         <View style={{ gap: 4, minHeight: 52 }}>
           {creator.themes.slice(0, 2).map(t => <Text key={t} style={styles.tag} numberOfLines={1}>{t}</Text>)}
         </View>
-        <Text style={styles.count}>{creator.storyIds.length} {creator.storyIds.length === 1 ? 'STORY' : 'STORIES'}</Text>
+        <Text style={styles.count}>
+          {creator.storyIds.length === 1 ? t('native.card.oneStory', lang) : t('native.storiesCount', lang, { n: String(creator.storyIds.length) })}
+        </Text>
       </View>
     </Press>
   );

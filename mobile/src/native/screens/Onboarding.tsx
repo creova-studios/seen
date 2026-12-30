@@ -141,9 +141,13 @@ const PURPOSES = ['discover', 'learn', 'share', 'audience'] as const;
 export function Purpose() {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { lang, enterGuest } = useApp();
+  const { lang, enterGuest, setPurposes } = useApp();
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (p: string) => setPicked(x => (x.includes(p) ? x.filter(y => y !== p) : [...x, p]));
+  const next = () => {
+    setPurposes(picked);
+    nav.navigate('Interests');
+  };
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
       <ScrollView contentContainerStyle={{ padding: gutter, paddingTop: insets.top + space.xl, paddingBottom: space.xl }}>
@@ -167,8 +171,8 @@ export function Purpose() {
         <Text style={styles.sub}>{t('onboard.accountNote', lang)}</Text>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
-        <Button label={t('native.purpose.next', lang)} onPress={() => nav.navigate('Interests')} />
-        <Press accessibilityRole="button" onPress={enterGuest} style={styles.guest}>
+        <Button label={t('native.purpose.next', lang)} onPress={next} />
+        <Press accessibilityRole="button" onPress={() => { setPurposes(picked); enterGuest(); }} style={styles.guest}>
           <Text style={styles.guestText}>{t('guest.explore', lang)}</Text>
         </Press>
       </View>

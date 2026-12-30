@@ -1,5 +1,5 @@
 import { ScrollView } from 'react-native';
-import { availableInterests, storiesForInterests, type Language } from './data';
+import { availableInterests, storiesForInterests, t, type Language } from './data';
 import { gutter, space } from './theme';
 import { Chip } from './ui';
 
@@ -15,7 +15,7 @@ export function topicOptions(selected: string[], lang: Language): string[] {
 export function InterestChips({ selected, onChange, lang, padded = true }: { selected: string[]; onChange: (next: string[]) => void; lang: Language; padded?: boolean }) {
   const toggle = (t: string) => onChange(selected.includes(t) ? selected.filter(x => x !== t) : [...selected, t]);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: padded ? gutter : 0, gap: space.sm }} accessibilityLabel="Topics">
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: padded ? gutter : 0, gap: space.sm }} accessibilityLabel={t('native.topics', lang)}>
       {topicOptions(selected, lang).map(t => (
         <Chip key={t} label={t} selected={selected.includes(t)} onPress={() => toggle(t)} />
       ))}

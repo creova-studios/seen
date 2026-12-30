@@ -63,7 +63,7 @@ const READ_THEMES = {
 
 export function Reader() {
   const nav = useNavigation<any>();
-  const { id, index = 0 } = useRoute<any>().params as { id: string; index?: number };
+  const { id, index } = useRoute<any>().params as { id: string; index?: number };
   const { lang, rememberChapter, readerPrefs, setReaderPrefs, readDays: readLog, chapter: progress } = useApp();
   const [displayOpen, setDisplayOpen] = useState(false);
   const insets = useSafeAreaInsets();
@@ -73,28 +73,39 @@ export function Reader() {
   const goTo = (next: number) => (next > i ? requireAccount({ reason: 'continue', subject: story ? getLocalizedText(story.title, lang) : undefined }, () => setI(next)) : setI(next));
   const story = getStoryWorldById(id);
   const chapters = getChaptersForStory(id);
-  const [i, setI] = useState(Math.min(index, Math.max(0, chapters.length - 1)));
+  // No explicit index (deep link, notification): resume where they left off.
+  const [i, setI] = useState(() => Math.min(index ?? (progress[id] ?? 0), Math.max(0, chapters.length - 1)));
   const chapter = chapters[i];
   const title = chapter ? getLocalizedText(chapter.title, lang) : '';
   const text = chapter ? getLocalizedText(chapter.text, lang) : '';
   const sentences = useMemo(() => sentencesOf(text), [text]);
 
-  // Load the chapter into the player whenever it changes; the player keeps going if you leave the screen.
+  // Load the chapter into the player whenever it changes; narration starts on its own.
   useEffect(() => {
     if (!chapter || !story) return;
     rememberChapter(id, i);
-    player.load({
-      storyId: id,
-      chapterId: chapter.id,
-      title,
-      artist: getLocalizedText(story.creator, lang),
-      text,
-      lang,
-      src: narrationFor(chapter.id, lang),
-      coverImage: story.coverImage,
-    });
+    player.load(
+      {
+        storyId: id,
+        chapterId: chapter.id,
+        title,
+        artist: getLocalizedText(story.creator, lang),
+        text,
+        lang,
+        src: narrationFor(chapter.id, lang),
+        coverImage: story.coverImage,
+      },
+      true,
+    );
     setPaused(false);
   }, [id, i, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Leaving the reader pauses narration — there is no mini-player, so audio
+  // must not keep going invisibly. Background playback still works while the
+  // screen stays mounted (app in background, Story pushed on top).
+  const pauseRef = useRef(player.pause);
+  pauseRef.current = player.pause;
+  useEffect(() => () => pauseRef.current(), []);
 
   // Follow-along: light the spoken sentence and keep it in view, until the reader scrolls away.
   const scroller = useRef<ScrollViewHandle>(null);
@@ -124,7 +135,7 @@ export function Reader() {
   return (
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
-        <Press accessibilityRole="button" accessibilityLabel="Close" onPress={() => nav.goBack()} style={styles.round}><Text style={[styles.glyph, { color: pal.ink }]}>⌄</Text></Press>
+        <Press accessibilityRole="button" accessibilityLabel={t('reader.close', lang)} onPress={() => nav.goBack()} style={styles.round}><Text style={[styles.glyph, { color: pal.ink }]}>⌄</Text></Press>
         <Text style={[styles.topTitle, { color: pal.soft }]} numberOfLines={1}>{getLocalizedText(story.title, lang)}</Text>
         <Press accessibilityRole="button" accessibilityLabel={t('reader.display', lang)} onPress={() => setDisplayOpen(v => !v)} style={styles.round}><Text style={[styles.displayGlyph, { color: pal.ink }]}>Aa</Text></Press>
       </View>
@@ -158,7 +169,7 @@ export function Reader() {
         onScrollBeginDrag={() => setPaused(true)}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: space.xxl }}
       >
-        <Text style={[styles.eyebrow, { color: pal.soft }]}>{`CHAPTER ${chapter.order} OF ${chapters.length}`}</Text>
+        <Text style={[styles.eyebrow, { color: pal.soft }]}>{t('reader.chapterOf', lang, { n: String(chapter.order), total: String(chapters.length) }).toUpperCase()}</Text>
         <Text style={[styles.title, { color: pal.ink }]}>{title}</Text>
         <View onLayout={e => { setTextTop(e.nativeEvent.layout.y); setTextH(e.nativeEvent.layout.height); }}>
           <Text selectable style={[styles.body, sz]}>
@@ -185,21 +196,21 @@ export function Reader() {
         {ended && canNext ? <Button label={t('reader.nextChapter', lang)} onPress={() => goTo(i + 1)} style={{ marginBottom: space.md }} /> : null}
         {ended && !canNext ? <Button label={t('reader.finish', lang)} onPress={() => { void maybeAskForReview(readingStats(readLog, progress).finished); nav.navigate('Story', { id }); }} style={{ marginBottom: space.md }} /> : null}
         {player.status === 'unavailable' ? <Text style={styles.alert} accessibilityRole="alert">{t('reader.failed', lang)}</Text> : null}
-        <Bar progress={player.progress} onSeek={player.seek} />
+        <Bar progress={player.progress} onSeek={player.seek} label={t('reader.progress', lang)} />
         <View style={styles.times}>
           <Text style={styles.time}>{formatTime(player.elapsed)}</Text>
           <Text style={styles.time}>{player.source === 'voice' ? `≈ ${formatTime(player.duration)}` : formatTime(player.duration)}</Text>
         </View>
         <View style={styles.row}>
-          <Press accessibilityRole="button" accessibilityLabel="Previous chapter" disabled={i === 0} onPress={() => goTo(i - 1)} style={[styles.small, i === 0 && { opacity: 0.35 }]}><Text style={styles.glyph}>⏮</Text></Press>
-          <Press accessibilityRole="button" accessibilityLabel="Back 15 seconds" onPress={() => player.skip(-15)} style={styles.small}><Text style={styles.glyph}>↺15</Text></Press>
-          <Press accessibilityRole="button" accessibilityLabel={playing ? 'Pause' : 'Play'} onPress={player.toggle} style={styles.play}><Text style={styles.playGlyph}>{playing ? '❚❚' : '▶'}</Text></Press>
-          <Press accessibilityRole="button" accessibilityLabel="Forward 15 seconds" onPress={() => player.skip(15)} style={styles.small}><Text style={styles.glyph}>15↻</Text></Press>
-          <Press accessibilityRole="button" accessibilityLabel="Next chapter" disabled={!canNext} onPress={() => goTo(i + 1)} style={[styles.small, !canNext && { opacity: 0.35 }]}><Text style={styles.glyph}>⏭</Text></Press>
+          <Press accessibilityRole="button" accessibilityLabel={t('reader.prevChapter', lang)} disabled={i === 0} onPress={() => goTo(i - 1)} style={[styles.small, i === 0 && { opacity: 0.35 }]}><Text style={styles.glyph}>⏮</Text></Press>
+          <Press accessibilityRole="button" accessibilityLabel={t('reader.back15', lang)} onPress={() => player.skip(-15)} style={styles.small}><Text style={styles.glyph}>↺15</Text></Press>
+          <Press accessibilityRole="button" accessibilityLabel={playing ? t('reader.pause', lang) : t('reader.play', lang)} onPress={player.toggle} style={styles.play}><Text style={styles.playGlyph}>{playing ? '❚❚' : '▶'}</Text></Press>
+          <Press accessibilityRole="button" accessibilityLabel={t('reader.fwd15', lang)} onPress={() => player.skip(15)} style={styles.small}><Text style={styles.glyph}>15↻</Text></Press>
+          <Press accessibilityRole="button" accessibilityLabel={t('reader.nextChapter', lang)} disabled={!canNext} onPress={() => goTo(i + 1)} style={[styles.small, !canNext && { opacity: 0.35 }]}><Text style={styles.glyph}>⏭</Text></Press>
         </View>
         <View style={styles.meta}>
           <Text style={styles.time}>{player.source === 'recording' ? t('story.aiNarration', lang) : t('story.listenDevice', lang)}</Text>
-          <Press accessibilityRole="button" accessibilityLabel={`Speed ${player.rate}×`} onPress={() => player.setRate(RATES[(RATES.indexOf(player.rate as (typeof RATES)[number]) + 1) % RATES.length])} style={styles.rate}>
+          <Press accessibilityRole="button" accessibilityLabel={t('reader.speed', lang)} onPress={() => player.setRate(RATES[(RATES.indexOf(player.rate as (typeof RATES)[number]) + 1) % RATES.length])} style={styles.rate}>
             <Text style={styles.time}>{player.rate}×</Text>
           </Press>
         </View>
@@ -208,12 +219,12 @@ export function Reader() {
   );
 }
 
-function Bar({ progress, onSeek }: { progress: number; onSeek: (f: number) => void }) {
+function Bar({ progress, onSeek, label }: { progress: number; onSeek: (f: number) => void; label: string }) {
   const [w, setW] = useState(1);
   return (
     <Press
       accessibilityRole="adjustable"
-      accessibilityLabel="Progress"
+      accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
       onPress={e => onSeek(e.nativeEvent.locationX / w)}
       onLayout={e => setW(e.nativeEvent.layout.width)}

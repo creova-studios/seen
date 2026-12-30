@@ -13,7 +13,7 @@ import { Button, Cover, Eyebrow, Press } from '../ui';
 
 export function ForYou() {
   const nav = useNavigation<any>();
-  const { lang, interests, setInterests, chapter } = useApp();
+  const { lang, interests, setInterests, chapter, purposes, user, creatorIntroSeen } = useApp();
   const { requireAccount } = useGuest();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -34,10 +34,11 @@ export function ForYou() {
   const openContinue = (s: StoryWorld) =>
     requireAccount({ reason: 'continue', subject: getLocalizedText(s.title, lang) }, () => nav.navigate('Reader', { id: s.id, index: Math.min(chapter[s.id] ?? 0, Math.max(0, getChaptersForStory(s.id).length - 1)) }));
   const rails: { title: string; items: StoryWorld[] }[] = [
-    { title: 'Featured', items: stories.filter(s => s.featured && s.id !== hero?.id) },
-    { title: 'New', items: stories.filter(s => s.new) },
-    { title: 'Trending', items: stories.filter(s => s.trending) },
+    { title: t('native.rail.featured', lang), items: stories.filter(s => s.featured && s.id !== hero?.id) },
+    { title: t('native.rail.new', lang), items: stories.filter(s => s.new) },
+    { title: t('native.rail.trending', lang), items: stories.filter(s => s.trending) },
   ].filter(r => r.items.length > 0);
+  const wantsToCreate = purposes.includes('share') || purposes.includes('audience');
 
   return (
     <ScrollView
@@ -56,12 +57,12 @@ export function ForYou() {
             <Text style={styles.brandSub}>BY CREOVA</Text>
           </View>
           <View style={{ position: 'absolute', bottom: space.xl, left: gutter, right: gutter }}>
-            <Eyebrow color="#fff">Editor’s feature · story</Eyebrow>
+            <Eyebrow color="#fff">{t('creator.featured', lang)}</Eyebrow>
             <Text style={styles.heroTitle}>{getLocalizedText(hero.title, lang)}</Text>
             <Text style={styles.meta}>
-              {getLocalizedText(hero.creator, lang)} · {hero.chapterCount} chapters · {hero.totalDuration}
+              {getLocalizedText(hero.creator, lang)} · {hero.chapterCount} {t('native.chapters', lang).toLowerCase()} · {hero.totalDuration}
             </Text>
-            <Button label="Start reading" icon="▶" onPress={() => open(hero)} style={{ alignSelf: 'flex-start', marginTop: space.lg }} />
+            <Button label={t('story.start', lang)} icon="▶" onPress={() => open(hero)} style={{ alignSelf: 'flex-start', marginTop: space.lg }} />
           </View>
         </View>
       )}
@@ -76,6 +77,18 @@ export function ForYou() {
           </View>
         )}
       </View>
+      {wantsToCreate && (
+        <View style={styles.createCard}>
+          <Text style={styles.createTitle}>{t('native.sharePrompt.title', lang)}</Text>
+          <Text style={styles.createBody}>{t('native.sharePrompt.body', lang)}</Text>
+          <Button
+            label={t('native.sharePrompt.cta', lang)}
+            variant="secondary"
+            onPress={() => requireAccount({ reason: 'create' }, () => nav.navigate(creatorIntroSeen.includes(user?.id ?? '') ? 'CreateHub' : 'CreateIntro'))}
+            style={{ alignSelf: 'flex-start', marginTop: space.md }}
+          />
+        </View>
+      )}
       {inProgress.length > 0 && (
         <View style={{ marginBottom: space.xl }}>
           <Text style={styles.h2}>{t('native.continueReading', lang)}</Text>
@@ -111,7 +124,7 @@ export function StoryCard({ story, onPress, wide }: { story: StoryWorld; onPress
   return (
     <Press accessibilityRole="button" accessibilityLabel={getLocalizedText(story.title, lang)} onPress={onPress} style={{ width: wide ? '100%' : 150 }}>
       <Cover uri={story.coverImage} style={{ width: '100%', height: wide ? 220 : 200, borderRadius: radius.md, borderWidth: 1, borderColor: c.border }} />
-      <Text style={styles.cardEyebrow}>STORY · {story.totalDuration}</Text>
+      <Text style={styles.cardEyebrow}>{`${t('native.card.story', lang).toUpperCase()} · ${story.totalDuration}`}</Text>
       <Text style={styles.cardTitle} numberOfLines={2}>{getLocalizedText(story.title, lang)}</Text>
       <Text style={styles.cardSub} numberOfLines={1}>{getLocalizedText(story.creator, lang)}</Text>
     </Press>
@@ -126,6 +139,9 @@ const styles = StyleSheet.create({
   h1: { color: c.text, fontFamily: font.display, fontSize: 34, marginHorizontal: gutter, marginTop: space.xl, marginBottom: space.lg },
   h2: { color: c.text, fontSize: 17, fontWeight: '600', marginHorizontal: gutter, marginBottom: space.md },
   cardEyebrow: { color: c.muted, fontSize: 10, letterSpacing: 1.4, marginTop: space.sm },
+  createCard: { marginHorizontal: gutter, marginBottom: space.xl, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, padding: space.lg },
+  createTitle: { color: c.text, fontFamily: font.display, fontSize: 20 },
+  createBody: { color: c.secondary, fontSize: 14, lineHeight: 20, marginTop: space.xs },
   cardTitle: { color: c.text, fontSize: 15, fontWeight: '600', marginTop: 4 },
   cardSub: { color: c.secondary, fontSize: 12, marginTop: 2 },
 });

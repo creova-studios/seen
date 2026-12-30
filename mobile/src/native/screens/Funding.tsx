@@ -2,7 +2,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatAmount, formatStatus, FUNDING_LISTINGS, isApplyable, opportunityStatus, t, type FundingOpportunity } from '../data';
+import { formatAmount, formatStatus, FUNDING_LISTINGS, isApplyable, opportunityStatus, t, type FundingOpportunity, type Language } from '../data';
 import { useApp } from '../storage';
 import { c, font, gutter, radius, space } from '../theme';
 import { Button, Chip } from '../ui';
@@ -12,9 +12,11 @@ const openLink = (url: string) => Linking.openURL(url).catch(() => {});
 
 type View_ = 'open' | 'soon' | 'mine';
 
-const checkedOn = () => {
+const DATE_LOCALE: Record<Language, string> = { en: 'en-CA', fr: 'fr-CA', es: 'es-ES' };
+
+const checkedOn = (lang: Language) => {
   const latest = FUNDING_LISTINGS.map(o => o.verifiedAt).sort().pop();
-  return latest ? new Date(latest).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+  return latest ? new Date(latest).toLocaleDateString(DATE_LOCALE[lang] ?? 'en-CA', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
 };
 
 function Row({ o, onPress }: { o: FundingOpportunity; onPress: () => void }) {
@@ -49,7 +51,7 @@ export function Funding() {
     <ScrollView style={{ flex: 1, backgroundColor: c.canvas }} contentContainerStyle={{ paddingTop: insets.top + space.lg, paddingBottom: space.xxl }}>
       <Text accessibilityRole="header" style={[styles.title, { marginHorizontal: gutter }]}>{t('native.funding.title', lang)}</Text>
       <Text style={styles.note}>{t('native.funding.intro', lang)}</Text>
-      <Text style={styles.note}>{t('native.funding.checked', lang, { date: checkedOn() })}</Text>
+      <Text style={styles.note}>{t('native.funding.checked', lang, { date: checkedOn(lang) })}</Text>
       <View style={styles.chips}>{tabs.map(([id, label]) => <Chip key={id} label={label} selected={view === id} onPress={() => setView(id)} />)}</View>
       {list.length === 0 && <Text style={styles.note}>{t('native.funding.empty', lang)}</Text>}
       {list.map(o => <Row key={o.id} o={o} onPress={() => nav.navigate('FundingDetail', { id: o.id })} />)}

@@ -37,10 +37,10 @@ export function Story() {
         <LinearGradient colors={['rgba(0,0,0,0.7)', 'transparent']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 140 }} />
         <LinearGradient colors={['transparent', '#000']} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%' }} />
         <View style={{ position: 'absolute', top: insets.top + space.sm, left: gutter, right: gutter, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Round label="Back" glyph="←" onPress={() => nav.goBack()} />
+          <Round label={t('native.back', lang)} glyph="←" onPress={() => nav.goBack()} />
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Round label={t('native.share', lang)} glyph="↗" onPress={share} />
-            <Round label={saved ? 'Remove from Library' : 'Save to Library'} glyph={saved ? '★' : '☆'} onPress={() => requireAccount({ reason: 'save', subject: getLocalizedText(story.title, lang) }, () => toggleSaved(id))} />
+            <Round label={saved ? t('native.removeFromLibrary', lang) : t('native.saveToLibrary', lang)} glyph={saved ? '★' : '☆'} onPress={() => requireAccount({ reason: 'save', subject: getLocalizedText(story.title, lang) }, () => toggleSaved(id))} />
           </View>
         </View>
       </View>

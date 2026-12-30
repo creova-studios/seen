@@ -35,7 +35,7 @@ export function Creator() {
         <LinearGradient colors={['rgba(0,0,0,0.6)', 'transparent']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />
         <LinearGradient colors={['transparent', '#000']} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '70%' }} />
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 3, backgroundColor: c.accent }} />
-        <Press accessibilityRole="button" accessibilityLabel="Back" onPress={() => nav.goBack()} style={[styles.back, { top: insets.top + space.sm }]}>
+        <Press accessibilityRole="button" accessibilityLabel={t('native.back', lang)} onPress={() => nav.goBack()} style={[styles.back, { top: insets.top + space.sm }]}>
           <Text style={{ color: c.text, fontSize: 18 }}>←</Text>
         </Press>
       </View>
@@ -73,7 +73,7 @@ export function Creator() {
               <Cover uri={leadStory.coverImage} style={StyleSheet.absoluteFill} />
               <LinearGradient colors={['transparent', 'rgba(0,0,0,0.6)', '#000']} style={StyleSheet.absoluteFill} />
               <View style={{ padding: space.lg, justifyContent: 'flex-end', flex: 1 }}>
-                <Text style={styles.featMeta}>{leadStory.chapterCount} CHAPTERS · {leadStory.totalDuration.toUpperCase()}</Text>
+                <Text style={styles.featMeta}>{t('native.chaptersCount', lang, { n: String(leadStory.chapterCount) }).toUpperCase()} · {leadStory.totalDuration.toUpperCase()}</Text>
                 <Text style={styles.featTitle} numberOfLines={2}>{getLocalizedText(leadStory.title, lang)}</Text>
                 <View style={styles.startPill}><Text style={styles.startText}>{t('creator.start', lang).toUpperCase()}</Text></View>
               </View>
@@ -91,7 +91,7 @@ export function Creator() {
                   <Cover uri={s.coverImage} style={{ width: 56, height: 72, borderRadius: radius.sm }} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rowTitle} numberOfLines={2}>{getLocalizedText(s.title, lang)}</Text>
-                    <Text style={styles.rowSub}>{s.chapterCount} chapters · {s.totalDuration}</Text>
+                    <Text style={styles.rowSub}>{t('native.chaptersCount', lang, { n: String(s.chapterCount) })} · {s.totalDuration}</Text>
                   </View>
                 </Press>
               );
